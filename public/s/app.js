@@ -556,8 +556,8 @@ function refSheet(exId) {
   });
 }
 
-// Defaults follow the practice tracks this is modelled on: home note D4 up to A4.
-const GEN_DEFAULT = { track: 'neon-climb', loop: 'pop', low: 62, high: 69, direction: 'up', bpm: 120, bars: 4 };
+// Defaults follow the practice tracks this is modelled on: 8 keys, B♭3 up to F4.
+const GEN_DEFAULT = { track: 'neon-climb', loop: 'pop', low: 58, high: 65, direction: 'up', bpm: 120, bars: 4 };
 const GEN_LIMITS = { low: [36, 79], high: [36, 79], bpm: [70, 160] };
 
 function genSheet(exId) {

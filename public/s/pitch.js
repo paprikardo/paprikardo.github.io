@@ -4,11 +4,11 @@
 
 export const HOP = 0.04; // seconds per stored pitch value (25 values per second)
 const MIN_F = 70, MAX_F = 1100, THRESHOLD = 0.15, MIN_RMS = 0.004;
-const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
 export const freqToMidi = (f) => 69 + 12 * Math.log2(f / 440);
 export const noteName = (midi) => { const n = Math.round(midi); return `${NAMES[((n % 12) + 12) % 12]}${Math.floor(n / 12) - 1}`; };
-export const isNatural = (n) => !NAMES[((n % 12) + 12) % 12].includes('♯');
+export const isNatural = (n) => NAMES[((n % 12) + 12) % 12].length === 1;
 
 export function decimate(x, sr) {
   const f = Math.max(1, Math.floor(sr / 16000));
