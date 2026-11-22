@@ -2,6 +2,7 @@ import * as db from './db.js';
 import { makeZip, readZip, entryData } from './zip.js';
 import { canRecordInApp, mountRecorder, mountAudioRecorder, getPref, setPref } from './recorder.js';
 import { HOP, analyzeBlob, compare, range, noteName, isNatural } from './pitch.js';
+import { TRACKS, LOOPS, plan, layout, variant, render as renderTrack } from './tracks.js';
 
 const app = document.getElementById('app');
 const sheet = document.getElementById('sheet');
@@ -430,7 +431,7 @@ function analyzeAttempt(a, blob, onProgress) {
 
 function analyzeRef(ex) {
   const key = `ref:${ex.id}`;
-  if (analyzing.has(key) || !ex.ref) return analyzing.get(key);
+  if (analyzing.has(key) || !ex.ref || ex.ref.pitch) return analyzing.get(key);
   const job = (async () => {
     const name = ex.ref.name;
     let pitch;
@@ -453,6 +454,7 @@ function refSection(ex, refBlob) {
   if (refBlob) {
     return `<section class="ref">
       <div class="ref-head"><h2>Reference</h2><button class="text-btn" data-act="ref-sheet">Change</button></div>
+      <p class="ref-name">${esc(ex.ref.name)}</p>
       <audio controls preload="metadata" src="${pageURL(refBlob)}"></audio>
     </section>`;
   }
@@ -468,7 +470,10 @@ async function saveRef(exId, blob, meta) {
   const byExt = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', aif: 'audio/aiff', aiff: 'audio/aiff', caf: 'audio/x-caf', flac: 'audio/flac', ogg: 'audio/ogg', opus: 'audio/ogg', mp4: 'video/mp4', mov: 'video/quicktime', m4v: 'video/mp4', webm: 'video/webm' };
   const mime = blob.type || byExt[ext] || 'audio/mp4';
   const data = new Blob([await blob.arrayBuffer()], { type: mime });
-  const rec = { ...ex, ref: { name: meta.name, mime, size: data.size, addedAt: Date.now(), backedUpAt: null }, updatedAt: Date.now() };
+  const ref = { name: meta.name, mime, size: data.size, addedAt: Date.now(), backedUpAt: null };
+  if (meta.gen) ref.gen = meta.gen;
+  if (meta.pitch) ref.pitch = meta.pitch;
+  const rec = { ...ex, ref, updatedAt: Date.now() };
   await db.saveRef(rec, data);
   Object.assign(ex, rec);
   requestPersist();
@@ -485,6 +490,7 @@ function refSheet(exId) {
       <label class="btn">Choose an audio file<input type="file" class="vh" data-ref-file></label>
       <label class="btn">Choose a video<input type="file" accept="video/*" class="vh" data-ref-file></label>
       <p class="muted small">Audio files (mp3, m4a, wav, aac) come from the Files app; for a video, only its sound is used. For a Voice Memo, first tap Share → Save to Files in Voice Memos.</p>
+      <button type="button" class="btn" data-act-sheet="gen">${ex.ref?.gen ? 'Edit backing track' : 'Create a backing track'}</button>
       <h3>Or record one now</h3>
       <div data-mini-root></div>
       <div class="mini-preview"></div>
@@ -538,6 +544,7 @@ function refSheet(exId) {
     await viewExercise(exId);
     toast('Reference saved');
   });
+  s.querySelector('[data-act-sheet=gen]').addEventListener('click', () => genSheet(exId));
   s.querySelector('[data-act-sheet=ref-remove]')?.addEventListener('click', async () => {
     if (!confirm('Remove the reference track from this exercise?')) return;
     const rec = { ...ex, ref: null, updatedAt: Date.now() };
@@ -546,6 +553,140 @@ function refSheet(exId) {
     closeSheet();
     await viewExercise(exId);
     toast('Reference removed');
+  });
+}
+
+// Defaults follow the practice tracks this is modelled on: home note D4 up to A4.
+const GEN_DEFAULT = { track: 'neon-climb', loop: 'pop', low: 62, high: 69, direction: 'up', bpm: 120, bars: 4 };
+const GEN_LIMITS = { low: [36, 79], high: [36, 79], bpm: [70, 160] };
+
+function genSheet(exId) {
+  const ex = exerciseOf(exId);
+  const g = { ...GEN_DEFAULT, ...getPref('gen', {}), ...(ex.ref?.gen || {}) };
+  let result = null;
+  let busy = false;
+
+  const s = openSheet(`
+    <div class="sheet-body gen">
+      <h2>Backing track</h2>
+      <p class="muted">Synth pop with no melody: you sing your exercise over it. Each key plays the chord loop, then moves up a half step.</p>
+      <fieldset class="gen-field"><legend>Chord loop</legend>
+        <div class="loop-grid">${LOOPS.map((l) => `
+          <label class="loop-opt"><input type="radio" name="loop" value="${l.id}" class="vh" ${l.id === g.loop ? 'checked' : ''}>
+            <span><strong>${esc(l.name)}</strong><small>${esc(l.blurb)}</small></span></label>`).join('')}
+        </div>
+      </fieldset>
+      <div class="gen-steps">
+        ${['low', 'high', 'bpm'].map((k) => `
+          <div class="gen-step">
+            <span class="gen-label">${{ low: 'Lowest key', high: 'Highest key', bpm: 'Tempo' }[k]}</span>
+            <div class="stepper">
+              <button type="button" class="btn" data-step="${k}" data-d="${k === 'bpm' ? -5 : -1}" aria-label="Lower">−</button>
+              <output data-out="${k}"></output>
+              <button type="button" class="btn" data-step="${k}" data-d="${k === 'bpm' ? 5 : 1}" aria-label="Higher">+</button>
+            </div>
+          </div>`).join('')}
+      </div>
+      <div class="gen-step">
+        <span class="gen-label">Direction</span>
+        <div class="seg" role="group" aria-label="Direction">
+          ${[['up', 'Up'], ['updown', 'Up and down'], ['down', 'Down']].map(([v, l]) => `<button type="button" data-dir="${v}" aria-pressed="${g.direction === v}">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div class="gen-step">
+        <span class="gen-label">Bars per key</span>
+        <div class="seg" role="group" aria-label="Bars per key">
+          ${[2, 4].map((b) => `<button type="button" data-bars="${b}" aria-pressed="${g.bars === b}">${b}</button>`).join('')}
+        </div>
+      </div>
+      <p class="gen-sum muted"></p>
+      <button type="button" class="btn primary" data-gen-create>Create track</button>
+      <div class="gen-out" aria-live="polite"></div>
+      <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn primary" data-gen-save disabled>Save reference</button></div>
+    </div>`);
+
+  const create = s.querySelector('[data-gen-create]');
+  const save = s.querySelector('[data-gen-save]');
+  const out = s.querySelector('.gen-out');
+  const track = () => variant(TRACKS.find((t) => t.id === g.track), { bpm: g.bpm, bars: g.bars, loop: g.loop });
+  const loopName = () => LOOPS.find((l) => l.id === g.loop)?.name || '';
+
+  const refresh = () => {
+    s.querySelector('[data-out=low]').textContent = noteName(g.low);
+    s.querySelector('[data-out=high]').textContent = noteName(g.high);
+    s.querySelector('[data-out=bpm]').textContent = `${g.bpm} bpm`;
+    s.querySelectorAll('[data-dir]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dir === g.direction)));
+    s.querySelectorAll('[data-bars]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.bars) === g.bars)));
+    const t = track();
+    const roots = plan(t, { low: g.low, high: g.high, direction: g.direction });
+    const secs = (layout(t, roots).totalBeats * 60) / g.bpm + 2.5;
+    s.querySelector('.gen-sum').textContent = `${plural(roots.length, 'key')}, about ${fmtDur(secs)}.`;
+  };
+  const changed = () => {
+    refresh();
+    if (result) { result = null; out.innerHTML = ''; save.disabled = true; }
+    create.disabled = busy;
+  };
+  refresh();
+
+  s.addEventListener('click', (e) => {
+    const step = e.target.closest('[data-step]');
+    const dir = e.target.closest('[data-dir]');
+    const bars = e.target.closest('[data-bars]');
+    if (busy || !(step || dir || bars)) return;
+    if (step) {
+      const k = step.dataset.step;
+      const [lo, hi] = GEN_LIMITS[k];
+      g[k] = Math.min(hi, Math.max(lo, g[k] + Number(step.dataset.d)));
+      if (k === 'low' && g.high < g.low) g.high = g.low;
+      if (k === 'high' && g.low > g.high) g.low = g.high;
+    }
+    if (dir) g.direction = dir.dataset.dir;
+    if (bars) g.bars = Number(bars.dataset.bars);
+    changed();
+  });
+  s.querySelectorAll('input[name=loop]').forEach((r) => r.addEventListener('change', () => { if (!busy) { g.loop = r.value; changed(); } }));
+
+  create.addEventListener('click', async () => {
+    busy = true;
+    create.disabled = true;
+    save.disabled = true;
+    out.innerHTML = '<p class="progress">Creating track… 0%</p>';
+    const started = performance.now();
+    try {
+      const r = await renderTrack(track(), {
+        low: g.low, high: g.high, direction: g.direction, sampleRate: 32000, channels: 1,
+        onProgress: (f) => { const p = out.querySelector('.progress'); if (p) p.textContent = `Creating track… ${Math.round(f * 100)}%`; },
+      });
+      const name = `${loopName()}, ${noteName(g.low)} to ${noteName(g.high)}, ${g.bpm} bpm`;
+      result = { wav: r.wav, name, gen: { ...g } };
+      out.innerHTML = `<p class="small">${esc(name)} (${fmtDur(r.duration)}, made in ${Math.round((performance.now() - started) / 1000)} s)</p>
+        <audio controls preload="auto" src="${sheetURL(r.wav)}"></audio>`;
+      save.disabled = false;
+    } catch (err) {
+      out.innerHTML = `<p class="progress warn">Couldn't create the track: ${esc(err?.message || err)}</p>`;
+    }
+    busy = false;
+    create.disabled = false;
+    create.textContent = 'Create again';
+  });
+
+  save.addEventListener('click', async () => {
+    if (!result) return;
+    save.disabled = true;
+    save.textContent = 'Saving…';
+    try {
+      await saveRef(exId, result.wav, { name: result.name, gen: result.gen, pitch: { hop: HOP, midi: [], backing: true } });
+    } catch (err) {
+      save.disabled = false;
+      save.textContent = 'Save reference';
+      toast(err?.name === 'QuotaExceededError' ? 'Not enough storage for this track.' : `Couldn't save: ${err?.message || err}`);
+      return;
+    }
+    setPref('gen', result.gen);
+    closeSheet();
+    await viewExercise(exId);
+    toast('Backing track saved');
   });
 }
 
