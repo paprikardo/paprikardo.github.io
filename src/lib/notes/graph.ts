@@ -3,11 +3,12 @@
 // drag a card's dot onto another card to connect, double-click background for a new note.
 // Touch: one finger pans/moves, two fingers zoom.
 import { uid, type Board } from "./model";
+import { imagesIn, plain } from "./md";
 
 type Opts = {
   board: () => Board;
   imageUrl: (path: string) => Promise<string>;
-  open: (id: string) => void;
+  open: (id: string, newWindow?: boolean) => void;
   changed: () => void;
   create: (x: number, y: number, group?: string) => void;
   editGroup: (gid: string) => void;
@@ -82,17 +83,19 @@ export function createGraph(el: HTMLElement, o: Opts) {
       d.dataset.id = n.id;
       d.style.left = `${n.x}px`; d.style.top = `${n.y}px`;
       if (n.color !== undefined) d.dataset.color = String(n.color);
-      if (n.images[0]) {
+      const thumb = imagesIn(n.text)[0];
+      if (thumb) {
         const img = new Image(); img.alt = ""; img.draggable = false;
         img.addEventListener("load", layout);
-        o.imageUrl(n.images[0]).then((u) => (img.src = u), () => img.remove());
+        o.imageUrl(thumb).then((u) => (img.src = u), () => img.remove());
         d.append(img);
       }
       const t = document.createElement("b");
       t.textContent = n.title || "Untitled";
       if (!n.title) t.className = "muted";
       d.append(t);
-      if (n.text) { const p = document.createElement("p"); p.textContent = n.text; d.append(p); }
+      const snippet = plain(n.text);
+      if (snippet) { const p = document.createElement("p"); p.textContent = snippet; d.append(p); }
       const port = div("gport"); port.title = "Drag onto another note to draw an arrow";
       d.append(port);
       nodesLayer.append(d); nodes.set(n.id, d);
@@ -353,7 +356,7 @@ export function createGraph(el: HTMLElement, o: Opts) {
     el.classList.remove("panning");
     if (m.kind === "node") {
       nodes.get(m.id)?.classList.remove("dragging");
-      if (!m.moved) { if (e.type === "pointerup") o.open(m.id); return; }
+      if (!m.moved) { if (e.type === "pointerup") o.open(m.id, e.metaKey || e.ctrlKey); return; }
     }
     if (m.kind === "group" && !m.moved && m.label && e.type === "pointerup") return o.editGroup(m.gid);
     if (m.kind === "node" || m.kind === "group" || m.kind === "resize") finishDrag(m);
