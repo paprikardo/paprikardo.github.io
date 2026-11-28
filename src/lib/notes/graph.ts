@@ -10,7 +10,7 @@ type Opts = {
   open: (id: string) => void;
   changed: () => void;
   create: (x: number, y: number, group?: string) => void;
-  renameGroup: (gid: string) => void;
+  editGroup: (gid: string) => void;
 };
 type Box = { x: number; y: number; w: number; h: number };
 type Pt = { x: number; y: number };
@@ -58,7 +58,7 @@ export function createGraph(el: HTMLElement, o: Opts) {
   el.append(world, hint, zoom);
 
   let tx = 0, ty = 0, k = 1, lastW = 800, lastH = 600, fitted = false;
-  let selected: string | null = null, exclude: string | null = null, dropTarget: string | null = null;
+  let selected: string | null = null, dropTarget: string | null = null;
   let tempLine: [Pt, Pt] | null = null;
   const nodes = new Map<string, HTMLElement>();
 
@@ -76,13 +76,12 @@ export function createGraph(el: HTMLElement, o: Opts) {
 
   function render() {
     const b = o.board();
-    const color = new Map(b.groups.map((g) => [g.id, g.color]));
     nodesLayer.replaceChildren(); nodes.clear();
     for (const n of b.notes) {
       const d = div("gnode");
       d.dataset.id = n.id;
       d.style.left = `${n.x}px`; d.style.top = `${n.y}px`;
-      if (n.group && color.has(n.group)) d.dataset.color = String(color.get(n.group));
+      if (n.color !== undefined) d.dataset.color = String(n.color);
       if (n.images[0]) {
         const img = new Image(); img.alt = ""; img.draggable = false;
         img.addEventListener("load", layout);
@@ -102,35 +101,45 @@ export function createGraph(el: HTMLElement, o: Opts) {
     layout();
   }
 
-  /** Frames around each group's notes. While a note is dragged, it's left out of its group's frame
-   *  (unless it's the only member) so you can drag it out of the group or into another one. */
+  /** Each group's frame: the frame the user set, grown to fit all of its notes
+   *  (so dragging a note out of the frame stretches it instead of leaving the group). */
   function groupBoxes() {
     const b = o.board(), boxes = new Map<string, Box>();
     for (const g of b.groups) {
-      const members = b.notes.filter((n) => n.group === g.id);
-      const use = members.length > 1 ? members.filter((n) => n.id !== exclude) : members;
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      for (const m of use) {
+      if (g.w > 0 && g.h > 0) { x0 = g.x; y0 = g.y; x1 = g.x + g.w; y1 = g.y + g.h; }
+      for (const m of b.notes) {
+        if (m.group !== g.id) continue;
         const r = rectOf(m.id); if (!r) continue;
-        x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h);
+        x0 = Math.min(x0, r.x - PAD); y0 = Math.min(y0, r.y - PAD_TOP);
+        x1 = Math.max(x1, r.x + r.w + PAD); y1 = Math.max(y1, r.y + r.h + PAD);
       }
-      if (x0 < Infinity) boxes.set(g.id, { x: x0 - PAD, y: y0 - PAD_TOP, w: x1 - x0 + 2 * PAD, h: y1 - y0 + PAD + PAD_TOP });
+      if (x0 < Infinity) boxes.set(g.id, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
     }
     return boxes;
+  }
+  /** Store the frame as currently shown (before moving/resizing it). */
+  function freeze(gid: string) {
+    const g = o.board().groups.find((x) => x.id === gid), bx = groupBoxes().get(gid);
+    if (g && bx) Object.assign(g, { x: Math.round(bx.x), y: Math.round(bx.y), w: Math.round(bx.w), h: Math.round(bx.h) });
+    return g;
   }
 
   function layout() {
     const b = o.board();
-    // groups
+    // groups, biggest first so smaller (nested) frames stay clickable
     const boxes = groupBoxes();
     groupsLayer.replaceChildren();
-    for (const g of b.groups) {
-      const bx = boxes.get(g.id); if (!bx) continue;
+    const order = b.groups.filter((g) => boxes.has(g.id))
+      .sort((p, q) => boxes.get(q.id)!.w * boxes.get(q.id)!.h - boxes.get(p.id)!.w * boxes.get(p.id)!.h);
+    for (const g of order) {
+      const bx = boxes.get(g.id)!;
       const d = div("ggroup" + (g.id === dropTarget ? " drop" : ""));
       d.dataset.gid = g.id; d.dataset.color = String(g.color);
       Object.assign(d.style, { left: `${bx.x}px`, top: `${bx.y}px`, width: `${bx.w}px`, height: `${bx.h}px` });
-      const l = div("glabel"); l.textContent = g.name; l.title = "Double-click to rename";
-      d.append(l); groupsLayer.append(d);
+      const l = div("glabel"); l.textContent = g.name; l.title = "Click to rename, recolour or delete";
+      const rs = div("gresize"); rs.title = "Drag to resize";
+      d.append(l, rs); groupsLayer.append(d);
     }
     // edges
     edgeLayer.replaceChildren();
@@ -197,7 +206,8 @@ export function createGraph(el: HTMLElement, o: Opts) {
   type Mode =
     | { kind: "pan"; sx: number; sy: number; tx0: number; ty0: number }
     | { kind: "node"; id: string; sx: number; sy: number; x0: number; y0: number; moved: boolean }
-    | { kind: "group"; sx: number; sy: number; orig: Map<string, Pt>; moved: boolean }
+    | { kind: "group"; gid: string; sx: number; sy: number; gx: number; gy: number; orig: Map<string, Pt>; moved: boolean; label: boolean }
+    | { kind: "resize"; gid: string; sx: number; sy: number; w0: number; h0: number; moved: boolean }
     | { kind: "connect"; from: string; over: HTMLElement | null }
     | { kind: "pinch"; d0: number; m0: Pt; k0: number; tx0: number; ty0: number };
   let mode: Mode | null = null;
@@ -205,7 +215,7 @@ export function createGraph(el: HTMLElement, o: Opts) {
 
   function startPinch() {
     const [a, b] = [...pts.values()];
-    if (mode?.kind === "node" || mode?.kind === "group") finishDrag(mode);
+    if (mode?.kind === "node" || mode?.kind === "group" || mode?.kind === "resize") finishDrag(mode);
     if (mode?.kind === "connect") endConnect(null);
     mode = { kind: "pinch", d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, m0: local((a.x + b.x) / 2, (a.y + b.y) / 2), k0: k, tx0: tx, ty0: ty };
   }
@@ -231,8 +241,15 @@ export function createGraph(el: HTMLElement, o: Opts) {
     if (edge) { selected = edge.getAttribute("data-edge"); layout(); mode = null; return; }
     if (selected) { selected = null; layout(); }
     if (grp) {
-      const members = o.board().notes.filter((n) => n.group === grp.dataset.gid);
-      mode = { kind: "group", sx: e.clientX, sy: e.clientY, orig: new Map(members.map((n) => [n.id, { x: n.x, y: n.y }])), moved: false };
+      const gid = grp.dataset.gid!;
+      const g = freeze(gid)!;
+      if (t.closest(".gresize")) {
+        mode = { kind: "resize", gid, sx: e.clientX, sy: e.clientY, w0: g.w, h0: g.h, moved: false };
+        return;
+      }
+      const members = o.board().notes.filter((n) => n.group === gid);
+      mode = { kind: "group", gid, sx: e.clientX, sy: e.clientY, gx: g.x, gy: g.y, label: !!t.closest(".glabel"),
+        orig: new Map(members.map((n) => [n.id, { x: n.x, y: n.y }])), moved: false };
       return;
     }
     mode = { kind: "pan", sx: e.clientX, sy: e.clientY, tx0: tx, ty0: ty };
@@ -269,13 +286,19 @@ export function createGraph(el: HTMLElement, o: Opts) {
     m.moved = true;
     if (m.kind === "node") {
       const n = note(m.id); if (!n) return;
-      if (exclude !== m.id) { exclude = m.id; nodes.get(m.id)?.classList.add("dragging"); }
+      nodes.get(m.id)?.classList.add("dragging");
       n.x = Math.round(m.x0 + dx); n.y = Math.round(m.y0 + dy);
       const d = nodes.get(m.id)!;
       d.style.left = `${n.x}px`; d.style.top = `${n.y}px`;
       dropTarget = groupAt(m.id);
       layout();
+    } else if (m.kind === "resize") {
+      const g = o.board().groups.find((x) => x.id === m.gid); if (!g) return;
+      g.w = Math.round(Math.max(160, m.w0 + dx)); g.h = Math.round(Math.max(90, m.h0 + dy));
+      layout();
     } else {
+      const g = o.board().groups.find((x) => x.id === m.gid);
+      if (g) { g.x = Math.round(m.gx + dx); g.y = Math.round(m.gy + dy); }
       for (const [id, p] of m.orig) {
         const n = note(id); if (!n) continue;
         n.x = Math.round(p.x + dx); n.y = Math.round(p.y + dy);
@@ -285,28 +308,25 @@ export function createGraph(el: HTMLElement, o: Opts) {
     }
   });
 
-  /** The group frame the dragged note's centre is over (its own group wins ties). */
+  /** Another group's frame the dragged note's centre is over (smallest wins). Its own frame
+   *  doesn't count: it stretches to follow the note. */
   function groupAt(id: string) {
     const r = rectOf(id), n = note(id); if (!r || !n) return null;
-    const c = center(r), boxes = groupBoxes();
-    if (n.group && boxes.has(n.group) && inside(c, boxes.get(n.group)!)) return n.group;
-    for (const [gid, bx] of boxes) if (inside(c, bx)) return gid;
-    return null;
+    const c = center(r);
+    let best: string | null = null, area = Infinity;
+    for (const [gid, bx] of groupBoxes()) {
+      if (gid !== n.group && inside(c, bx) && bx.w * bx.h < area) { best = gid; area = bx.w * bx.h; }
+    }
+    return best;
   }
 
-  function finishDrag(m: Extract<Mode, { kind: "node" | "group" }>) {
+  function finishDrag(m: Extract<Mode, { kind: "node" | "group" | "resize" }>) {
     if (m.kind === "node" && m.moved) {
-      const n = note(m.id);
-      if (n) {
-        const b = o.board();
-        const target = groupAt(m.id);
-        const hasOthers = !!n.group && b.notes.some((x) => x.group === n.group && x.id !== n.id);
-        if (target) n.group = target;
-        else if (hasOthers) n.group = undefined;
-      }
-      exclude = null; dropTarget = null;
+      const n = note(m.id), target = groupAt(m.id);
+      if (n && target) n.group = target; // dropping into a frame joins it; dragging out never leaves
+      dropTarget = null;
       o.changed(); render();
-    } else if (m.kind === "group" && m.moved) o.changed();
+    } else if (m.moved) o.changed();
   }
 
   function endConnect(e: PointerEvent | null) {
@@ -335,16 +355,16 @@ export function createGraph(el: HTMLElement, o: Opts) {
       nodes.get(m.id)?.classList.remove("dragging");
       if (!m.moved) { if (e.type === "pointerup") o.open(m.id); return; }
     }
-    if (m.kind === "node" || m.kind === "group") finishDrag(m);
+    if (m.kind === "group" && !m.moved && m.label && e.type === "pointerup") return o.editGroup(m.gid);
+    if (m.kind === "node" || m.kind === "group" || m.kind === "resize") finishDrag(m);
   };
   el.addEventListener("pointerup", up);
   el.addEventListener("pointercancel", up);
 
   el.addEventListener("dblclick", (e) => {
     const t = e.target as Element;
-    if (t.closest(".gnode, .gzoom, .gdel")) return;
-    const label = t.closest(".glabel"), grp = t.closest<HTMLElement>(".ggroup");
-    if (label && grp) return o.renameGroup(grp.dataset.gid!);
+    if (t.closest(".gnode, .gzoom, .gdel, .glabel, .gresize")) return;
+    const grp = t.closest<HTMLElement>(".ggroup");
     const p = toWorld(e.clientX, e.clientY);
     o.create(p.x - NODE_W / 2, p.y - 24, grp?.dataset.gid);
   });
@@ -371,6 +391,10 @@ export function createGraph(el: HTMLElement, o: Opts) {
     toWorld,
     /** Call when the view becomes visible. */
     show() { render(); if (!fitted) { fit(); fitted = true; } },
+    /** Pan so that a world point is in the middle of the view. */
+    centerOn(p: Pt) { tx = lastW / 2 - p.x * k; ty = lastH / 2 - p.y * k; apply(); },
+    /** Frames as currently drawn (for placing new things in free space). */
+    boxes: () => [...groupBoxes().values(), ...o.board().notes.map((n) => rectOf(n.id)).filter((r): r is Box => !!r)],
     /** World coordinates of the middle of the visible area. */
     center: (): Pt => ({ x: (lastW / 2 - tx) / k, y: (lastH / 2 - ty) / k }),
   };
