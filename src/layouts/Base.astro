@@ -4,8 +4,8 @@ import "../styles/theme.css";
 import ProfileBanner from "../components/ProfileBanner.astro";
 import { profile } from "../data/profile";
 
-interface Props { title?: string; description?: string }
-const { title, description = profile.headline } = Astro.props;
+interface Props { title?: string; description?: string; banner?: boolean; full?: boolean; noindex?: boolean }
+const { title, description = profile.headline, banner = true, full = false, noindex = false } = Astro.props;
 const pageTitle = title ? `${title} · ${profile.name}` : profile.name;
 const path = Astro.url.pathname;
 const nav = [
@@ -21,6 +21,7 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,10 +40,10 @@ const nav = [
         <button class="theme-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode">◐</button>
       </div>
     </header>
-    <main class="wrap">
+    <main class:list={["wrap", { full }]}>
       <slot />
     </main>
-    <ProfileBanner />
+    {banner && <ProfileBanner />}
     <script is:inline>
       document.getElementById("theme-btn").addEventListener("click", () => {
         const root = document.documentElement;

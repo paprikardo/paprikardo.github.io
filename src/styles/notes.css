@@ -1,0 +1,147 @@
+/* Notes page: list, graph canvas, editor dialog. Group colours = the site's categorical palette. */
+:root { --g0: #2a78d6; --g1: #eb6834; --g2: #1baf7a; --g3: #eda100; --g4: #e87ba4; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --g0: #3987e5; --g1: #d95926; --g2: #199e70; --g3: #c98500; --g4: #d55181; }
+}
+:root[data-theme="dark"] { --g0: #3987e5; --g1: #d95926; --g2: #199e70; --g3: #c98500; --g4: #d55181; }
+[data-color="0"] { --gc: var(--g0); } [data-color="1"] { --gc: var(--g1); } [data-color="2"] { --gc: var(--g2); }
+[data-color="3"] { --gc: var(--g3); } [data-color="4"] { --gc: var(--g4); }
+
+/* ---------- buttons ---------- */
+.btn {
+  font: 600 .8rem/1 var(--font-mono); padding: .5rem .75rem; min-height: 34px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn.danger { color: #c0392b; }
+.btn.ghost { background: none; border-color: transparent; color: var(--muted); }
+
+/* ---------- lock screen ---------- */
+.notes-lock { max-width: 520px; margin: 2.5rem auto 4rem; padding: 0 var(--gutter); }
+.notes-lock form label { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; color: var(--muted); }
+.notes-lock input, .nsearch {
+  font: inherit; font-size: 1rem; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px; padding: .5rem .6rem; min-height: 40px;
+}
+.notes-lock details { margin-top: 1rem; font-size: .9rem; }
+.notes-lock summary { cursor: pointer; }
+.nerr { color: #c0392b; margin: 0; min-height: 1.2em; font-size: .9rem; }
+
+/* ---------- toolbar ---------- */
+.ntool {
+  position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: .5rem; padding: .55rem var(--gutter); flex-wrap: wrap;
+}
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { font: 600 .8rem/1 var(--font-mono); padding: .5rem .75rem; min-height: 32px; border: 0; background: var(--surface); color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.nsearch { flex: 1 1 140px; min-width: 0; min-height: 34px; padding: .35rem .6rem; font-size: .9rem; }
+.nspacer { flex: 1 1 0; }
+.nstatus { font: .75rem/1 var(--font-mono); color: var(--muted); }
+.nstatus[data-state="bad"] { color: #c0392b; }
+.nconflict { margin: .8rem var(--gutter) 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+
+/* ---------- list ---------- */
+.nlist { max-width: var(--maxw); margin: 1.2rem auto 3rem; padding: 0 var(--gutter); }
+.ncards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem; }
+.ncard { text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 0; overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s; }
+.ncard:hover { border-color: var(--accent); }
+.ncard img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-bottom: 1px solid var(--border); background: var(--bg); }
+.ncard .body { padding: .8rem 1rem .9rem; display: flex; flex-direction: column; gap: .3rem; flex: 1; }
+.ncard b { font-weight: 600; line-height: 1.35; }
+.ncard p { margin: 0; color: var(--muted); font-size: .9rem; white-space: pre-line;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.ncard .meta { margin-top: auto; padding-top: .3rem; display: flex; gap: .6rem; align-items: center; color: var(--muted); }
+.gtag { display: inline-flex; align-items: center; gap: .35rem; }
+.gtag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gc); }
+.nempty { text-align: center; color: var(--muted); padding: 3rem 1rem; border: 1.5px dashed var(--border); border-radius: var(--radius); }
+
+/* ---------- graph ---------- */
+#app.gmode { display: flex; flex-direction: column; height: calc(100dvh - 57px); }
+.graph {
+  position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  flex: 1; min-height: 320px; cursor: grab;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, var(--border) 1.1px, transparent 1.4px);
+}
+.graph.panning { cursor: grabbing; }
+.gworld, .glayer { position: absolute; left: 0; top: 0; }
+.gworld { transform-origin: 0 0; }
+.gnode {
+  position: absolute; width: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: .55rem .7rem .6rem; font-size: .85rem; line-height: 1.4; cursor: pointer;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .06); transition: box-shadow .15s, border-color .15s;
+}
+.gnode[data-color] { border-top: 3px solid var(--gc); }
+.gnode:hover { border-color: var(--accent); }
+.gnode[data-color]:hover { border-top-color: var(--gc); }
+.gnode img { display: block; width: calc(100% + 1.4rem); height: 104px; object-fit: cover; margin: -.55rem -.7rem .5rem; border-radius: 9px 9px 0 0; }
+.gnode[data-color] img { border-radius: 0; }
+.gnode b { display: block; font-weight: 600; }
+.gnode p { margin: .2rem 0 0; color: var(--muted); white-space: pre-line;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.gnode.dragging { box-shadow: 0 10px 28px rgb(0 0 0 / .18); z-index: 2; cursor: grabbing; }
+.gnode.target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.gport {
+  position: absolute; right: -8px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--accent); cursor: crosshair; opacity: 0; transition: opacity .15s;
+}
+.gnode:hover .gport, .graph.connecting .gport { opacity: 1; }
+@media (hover: none) { .gport { opacity: .9; width: 24px; height: 24px; right: -12px; margin-top: -12px; } }
+.gedges { position: absolute; overflow: visible; pointer-events: none; }
+.gedges .vis { stroke: var(--muted); stroke-width: 1.6; }
+.gedges .hit { stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
+.gedges .sel .vis { stroke: var(--accent); stroke-width: 2.2; }
+#garrow path { fill: var(--muted); } #garrow-sel path { fill: var(--accent); }
+.gtemp { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.ggroup {
+  position: absolute; border-radius: 14px; cursor: move;
+  background: color-mix(in srgb, var(--gc) 8%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--gc) 45%, transparent);
+  transition: background-color .15s;
+}
+.ggroup.drop { background: color-mix(in srgb, var(--gc) 18%, transparent); border-style: dashed; }
+.glabel { position: absolute; left: 12px; top: 10px; display: flex; align-items: center; gap: .4rem;
+  font: 600 .75rem/1.2 var(--font-mono); color: var(--text); white-space: nowrap; cursor: text; }
+.glabel::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gc); }
+.gdel { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; padding: 0;
+  border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font-size: 1rem; line-height: 1; cursor: pointer; z-index: 3; }
+.gzoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: .3rem; z-index: 3; }
+.ghint { position: absolute; inset: 0; display: none; place-items: center; color: var(--muted); pointer-events: none; text-align: center; padding: 1rem; }
+.graph.empty .ghint { display: grid; }
+
+/* ---------- editor ---------- */
+.neditor {
+  width: min(660px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
+}
+.neditor::backdrop { background: rgb(0 0 0 / .4); }
+.neditor form { display: flex; flex-direction: column; gap: .75rem; padding: 1rem 1.1rem 1.1rem; min-height: 100%; }
+.ntitle { font: 700 1.25rem/1.3 var(--font-head); letter-spacing: -.02em; border: 0; background: none; color: var(--text); outline: none; padding: .2rem 0; width: 100%; }
+.neditor textarea {
+  font: inherit; font-size: 1rem; line-height: 1.55; min-height: 200px; resize: vertical; width: 100%;
+  border: 1px solid var(--border); border-radius: 8px; padding: .6rem .7rem; background: var(--bg); color: var(--text);
+}
+.nimgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .5rem; }
+.nimgs:empty { display: none; }
+.nimg { position: relative; }
+.nimg img { display: block; width: 100%; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: zoom-in; background: var(--bg); }
+.nimg button { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0;
+  background: rgb(0 0 0 / .6); color: #fff; cursor: pointer; font-size: .95rem; line-height: 1; }
+.ndrop { display: block; border: 1.5px dashed var(--border); border-radius: 10px; padding: .75rem; text-align: center;
+  color: var(--muted); font-size: .85rem; cursor: pointer; }
+.ndrop u { color: var(--accent); }
+.ndrop:hover, body.filedrag .ndrop { border-color: var(--accent); color: var(--accent); }
+.nfoot { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.nfoot select { font: .85rem var(--font-body); color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: .4rem .5rem; min-height: 34px; margin-right: auto; max-width: 55%; }
+body.filedrag #app::after {
+  content: "Drop image to add it"; position: fixed; inset: 8px; z-index: 20; display: grid; place-items: center; pointer-events: none;
+  border: 2px dashed var(--accent); border-radius: 14px; background: color-mix(in srgb, var(--bg) 70%, transparent);
+  font: 600 1rem var(--font-mono); color: var(--accent);
+}
+@media (max-width: 600px) {
+  .neditor { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; border: 0; }
+  .neditor textarea { flex: 1; }
+  .nsearch { order: 5; flex-basis: 100%; }
+}
