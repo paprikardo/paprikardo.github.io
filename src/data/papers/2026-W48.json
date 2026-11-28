@@ -1,0 +1,389 @@
+{
+  "week": "2026-W48",
+  "range": "21 November 2026 – 28 November 2026",
+  "screened": 200,
+  "generated": "2026-11-28T08:01:04.334Z",
+  "model": "claude-haiku (via Claude Code)",
+  "picks": [
+    {
+      "title": "Overcoming substrate inhibition of Arabidopsis thaliana ene-reductase via microenvironment reprogramming for efficient raspberry ketone production",
+      "authors": "Huang, S, …, Song, W",
+      "venue": "Bioresour Technol",
+      "date": "2026",
+      "url": "https://doi.org/10.1016/j.biortech.2026.136316",
+      "tags": [
+        "flavin-hydride",
+        "function-prediction"
+      ],
+      "label": "read",
+      "score": 0.9,
+      "summary": "Hydrophilicity-guided engineering of Arabidopsis ene-reductase AtQOR relieves substrate inhibition, reaching 104.6 g/L raspberry ketone with cofactor regeneration.",
+      "abstract": "Raspberry ketone (RK) is an important aroma compound widely used in foods, fragrances, and related products, yet its efficient bioproduction remains limited by low catalytic efficiency and severe substrate inhibition under high substrate loading. Here, an intensified two-enzyme cascade was developed by integrating pathway engineering with structure-guided microenvironment remodeling of the Arabidopsis thaliana ene-reductase AtQOR. To relieve substrate inhibition, a serine-directed hydrophilicity scanning strategy combined with iterative hydrophilic library construction was applied, yielding an improved variant, AtQORM4, with enhanced catalytic efficiency, substrate tolerance, and thermal stability. When coupled with a formate dehydrogenase-based cofactor regeneration module, the engineered cascade afforded 104.6&#x202f;g&#xb7;L-1 RK within 20&#x202f;h under high substrate loading. Notably, raspberry alcohol, a common over-reduction byproduct, was not detected in the reaction mixture by GC, and RK with a purity of >99% was obtained after downstream purification. Mechanistic simulations further suggested that microenvironment remodeling altered substrate-pocket interactions and potentially alleviated excessive hydrophobic confinement, providing a molecular rationale for the improved catalytic performance. Collectively, this work establishes an efficient and selective biocatalytic route for high-purity RK production and provides useful insight into enzyme engineering for flavor compound biosynthesis."
+    },
+    {
+      "title": "Rotational interdomain twisting as a general mechanism for electron-transfer competence in cytochrome P450 reductases",
+      "authors": "Fu, X, …, Kurisu, G",
+      "venue": "Acta Crystallogr D Struct Biol",
+      "date": "2026",
+      "url": "https://doi.org/10.1107/S2059798326011903",
+      "tags": [
+        "flavin-hydride",
+        "structure-prediction"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Three GuCPR1 crystal structures reveal how FAD-FMN interflavin coupling and FMN-domain twisting tune NADPH electron transfer to P450s.",
+      "abstract": "Cytochrome P450 reductases (CPRs) mediate electron transfer from NADPH to microsomal P450s, but the classical open-closed domain model does not fully explain the catalytic plasticity of plant CPRs. Here, we report three high-resolution crystal structures of the licorice class I CPR from a higher dicotyledon (GuCPR1) in oxidized apo (pre-electron transfer), NADPH-soaked (electron transfer ongoing) and NADP+-bound (post-electron transfer) states, providing a continuous structural trajectory within a single sequence background. Across these states, the enzyme remains globally compact; however, local rearrangements at the flavin adenine dinucleotide (FAD)-flavin mononucleotide (FMN) interface and NADP(H) pocket, including a post-ET &#x3c0;-&#x3c0; stacking interaction between the FAD adenosine and NADP+ nicotinamide rings, reduce interflavin electronic coupling by an order of magnitude without large-scale domain opening. In the FMN domain, a redox-linked tyrosine-glycine (Y-G) flip, together with concerted shifts of a plant-specific acidic cluster, remodels the electrostatic environment and docking contour. A comparison between principal component analysis of molecular-dynamics simulations of GuCPR1 and the elastic network model-based normal-mode analysis of homologous animal, fungal and plant CPRs shows that GuCPR1 occupies an intermediate position along a conserved rotational twist coordinate in which twist amplitude and interface packing, rather than simple distance changes, tune electron-transfer competence. Collectively, these findings support a model of rotational twist of the FMN domain on a conserved diflavin scaffold and provide a structural basis for rational tuning of CPR-P450 coupling and electron transfer in specialized plant metabolism."
+    },
+    {
+      "title": "A Plug-and-Play Photoenzymatic Platform for the Asymmetric Synthesis of Chiral &#x3b3;-Aryl Esters",
+      "authors": "Fan, XY, …, Wang, N",
+      "venue": "J Org Chem",
+      "date": "2026",
+      "url": "https://doi.org/10.1021/acs.joc.6c02448",
+      "tags": [
+        "flavin-hydride",
+        "data-generation"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Reconstitutes apo ene-reductases with exogenous FMN for photoenzymatic γ-aryl ester synthesis, with thermodynamic and CD evidence for cofactor binding in pockets.",
+      "abstract": "Flavin-dependent ene-reductases are powerful platforms for light-driven radical biocatalysis, but inherent cofactor deficiency during heterologous expression often limits their efficacy. Herein, we report a strategy to reclaim these vacant apoenzymes as preorganized macromolecular hosts. This plug-and-play photoenzymatic system utilizes exogenous flavin mononucleotide to drive the asymmetric synthesis of chiral &#x3b3;-aryl esters. Thermodynamic and biophysical profiling reveals that the exogenous cofactor does not act as a freely diffusing photosensitizer. Instead, a large negative heat capacity change (&#x394;Cp = -5.788 kJ/mol&#xb7;K) and a local secondary structure rearrangement (decreased &#x3b1;-helix with compensatory antiparallel &#x3b2;-sheet expansion) demonstrate that exogenous flavin mononucleotide integration is driven by extensive desolvation and structurally coupled folding within the vacant cavities. This in situ reconstitution forms a highly organized ternary complex, serving as a primary light-harvesting antenna. Visible-light excitation triggers single-electron transfer, confining the radical cascade within the pocket to achieve yields up to 92% and enantioselectivity exceeding 99% ee. Combining isothermal titration calorimetry and circular dichroism analyses, this work elucidates the thermodynamic and structural basis of cofactor-deficient biocatalyst reconstitution for precision asymmetric photoredox catalysis."
+    },
+    {
+      "title": "Designing rigid protein fiducials to visualize GPCR conformational states",
+      "authors": "Vo, AA, …, Robertson, MJ",
+      "venue": "Nat Commun",
+      "date": "2026",
+      "url": "https://doi.org/10.1038/s41467-026-78942-7",
+      "tags": [
+        "design-models",
+        "structure-prediction"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Generative design of rigid fiducials enabled cryoEM structures of four GPCRs and a beta2-adrenergic intermediate state. Strong experimental validation, with co-folding gaps exposed.",
+      "abstract": "G-protein coupled receptors (GPCRs) mediate precise ligand-specific signaling profiles, yet structural visualization of how ligands alter receptor conformational landscapes in the absence of signaling partners or mimetics has proven&#xa0;challenging. Here we show that by combining generative protein design with deep-learning based ensemble prediction we can reliably design fiducial markers to facilitate cryogenic electron microscopy (cryoEM) of GPCRs at arbitrary fusion points, enabling the visualization of previously intractable states. We validate the approach with high-throughput determination of inactive state structures of four pharmaceutically relevant GPCRs, allowing for key details of receptor pharmacology to be resolved in each case. We then engineered an extracellular fiducial marker for the prototypical &#x3b2;2-adrenergic receptor that enabled direct structural characterization of the rearrangement of key intracellular motifs in the absence of G-protein. Comparison with recent co-folding models highlights major gaps in current methods for predicting ligand-induced GPCR conformations. These results present a generalizable framework for accessing traditionally inaccessible structural states of small, dynamic proteins."
+    },
+    {
+      "title": "Deep Learning-Initiated Closed-Loop Engineering of Brazzein for Enhanced Sweet-Taste Receptor Activation",
+      "authors": "Liu, Y, …, Hong, L",
+      "venue": "J Agric Food Chem",
+      "date": "2026",
+      "url": "https://doi.org/10.1021/acs.jafc.6c11441",
+      "tags": [
+        "lab-in-loop",
+        "function-prediction"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "ProtSSN-guided DBTL loop tested 170 brazzein variants, yielding a 37-fold receptor-potency gain with wet-lab and sensory validation. Strong closed-loop experimental work.",
+      "abstract": "Sweet-protein engineering is constrained by low-throughput functional assays. We developed VenusSweet, a deep learning-initiated workflow combining ProtSSN zero-shot prioritization, supervised LinearSVC ranking, and sweet-taste receptor assays. Four design-build-test-learn rounds evaluated 170 brazzein variants and identified VenusBraz. Across three matched experiments, VenusBraz showed a mean 36.9-fold increase in receptor-activation potency over wild type. It also outperformed H31R/E36D/E41A in side-by-side assays. A separate double-blind evaluation with 15 participants supported greater perceived sweetness; the receptor-derived fold change is not a sensory sweetness ratio. VenusBraz retained receptor activity after thermal treatment and storage for 30 days under acidic or alkaline conditions. No significant protein &#xd7; pH interaction was detected in two end point experiments. Molecular dynamics suggested altered receptor-associated conformational sampling. VenusBraz warrants further formulation and safety evaluation."
+    },
+    {
+      "title": "RumiFold: Teaching an LLM to Natively Fold Proteins and Reason About Their Function",
+      "authors": "Kevin Lu, David Bau, Wengong Jin",
+      "venue": "arXiv",
+      "date": "22 Nov",
+      "url": "https://arxiv.org/abs/2611.29444",
+      "pdf": "https://arxiv.org/pdf/2611.29444",
+      "tags": [
+        "plm-llm",
+        "structure-prediction"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "General chat LLM trained to fold proteins from hidden states, matching dedicated folding accuracy and improving function prediction with causal checks.",
+      "abstract": "Can we teach a general-purpose language model to fold proteins? And if so, what does learning to fold enable beyond structure prediction itself? We introduce RumiFold, a pretrained chat model that learns to predict protein structures directly from its own hidden states. RumiFold processes proteins through repeated folding passes, then uses these folded representations to answer questions in natural language. It achieves folding accuracy comparable to dedicated single-representation models such as SimpleFold, alongside state-of-the-art performance on Gene Ontology protein function prediction and free-text function description. We find that folding pretraining organizes the model's hidden states around protein function, creating an internal per-residue workspace that is biologically grounded. Causal interventions show that this folded workspace links structure and language when RumiFold predicts function, providing rich representations for biomolecular reasoning. We see RumiFold as a step toward native biomolecular intelligence: where protein-based computations and language-based reasoning become integrated capabilities of general-purpose language models. Code, data, and models are available at: https://rumifold.baulab.info"
+    },
+    {
+      "title": "EvoSeq: A Eukaryotic Sequence-Function Profiling Platform for AI-Guided Engineering of Genome-Editing Enzymes",
+      "authors": "Shen, J, …, Lu, Y",
+      "venue": "Adv Sci (Weinh)",
+      "date": "2026",
+      "url": "https://doi.org/10.1002/advs.78685",
+      "tags": [
+        "lab-in-loop",
+        "data-generation"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "Pooled yeast sequencing platform profiles genome-editor variants and runs active learning on Cas12i CasY7, with mRNA-LNP validation in HepG2 cells.",
+      "abstract": "Artificial intelligence is reshaping protein engineering, yet progress remains constrained by the limited availability of scalable, normalized sequence-activity datasets and experimental benchmarks. Reported here is Evolution by Sequencing (EvoSeq), a sequencing-based profiling platform for genome-editing enzymes that links each variant to a reporter sequence change, enabling activity and variant sequence to be quantified together by next-generation sequencing. Representative sequencing-assisted workflows either require separate functional assays or were performed in bacteria. EvoSeq performs sequence-activity profiling in eukaryotic yeast system with reduced background by up to 95-fold compared to bacterial system, positioning EvoSeq as a pooled eukaryotic alternative to workflows that require separate functional assays and to approaches demonstrated primarily in bacteria. Application to adenine base editor evolution identifies variants with 1.4-fold higher on-target activity at a HBG gene target and threefold lower off-target editing at PCSK9 after mRNA-lipid nanoparticle validation in HepG2 cells. An intron-embedded homologous-recombination recording strategy further enables direct evolution of the large Cas12i nuclease CasY7 and supports active learning, increasing the hit rate of model-nominated mutational windows compared with manual selection. EvoSeq therefore provides an experimental benchmarking method for AI-guided protein-design algorithms and AI-compatible sequence-activity profiling platform for engineering genome editors in eukaryotic cells."
+    },
+    {
+      "title": "Single-sequence, structure-free allosteric residue prediction with protein language models",
+      "authors": "Kannan, GR, …, Kim, PS",
+      "venue": "Cell Syst",
+      "date": "2026",
+      "url": "https://doi.org/10.1016/j.cels.2026.101784",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "Zero-shot protein language model attention maps predict allosteric residues from one sequence, outperforming structure and coevolution baselines, with low-throughput experimental validation.",
+      "abstract": "Large language models trained on protein sequences learn general coevolutionary relationships at scale, which contain useful structural and functional information. We show that attention maps, matrices of learned pairwise relationships between residues, include information about allostery. This enables prediction of allosteric relationships with no task-specific training, requiring a single input sequence and specified active-site residues, without structural information. Attention maps outperform established structure-based and sequence coevolution-based models across a benchmark of 109 allosteric proteins. In the beta-2 adrenergic receptor, a G-protein coupled receptor, attention maps correlate more strongly with experimental alanine-scanning measurements of allosteric effects on signaling than these comparators. Language model attention also guides efficient, low-throughput experimental discovery of putative allosteric residues in the protease DPP4 and residues coupled to the known allosteric pathway in ACE2. These results enable and demonstrate allosteric relationship prediction in a zero-shot, single-sequence, structure-free manner. We provide this method in the AlloGator web interface."
+    },
+    {
+      "title": "APEs: Agentic Prediction of Epitopes to Guide Antibody-Antigen Structure Prediction",
+      "authors": "Kang, M., …, Baek, M.",
+      "venue": "bioRxiv",
+      "date": "24 Nov",
+      "url": "https://doi.org/10.64898/2026.11.23.768576",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.11.23.768576v1.full.pdf",
+      "tags": [
+        "plm-llm",
+        "structure-prediction"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "LLM agent retrieves evidence to propose epitope patches that steer Protenix sampling, improving antibody-antigen docking on CASP targets, including prospective CASP17 predictions.",
+      "abstract": "Antibody-antigen complex prediction remains difficult because the surface recognized by a specific antibody is often uncertain, and model confidence may not distinguish alternative poses. We developed APEs (Agentic Prediction of Epitopes for Structure Prediction), an agentic system that retrieves public evidence, interprets predicted antibody and antigen structures, and produces ranked residue-level epitope hypotheses. For retrospective evaluation, web retrieval was restricted to sources released before each CASP target entry date. Across eight CASP16 and six released CASP17 targets, the top-ranked patch reached residue precision of at least 0.5 for nine of 14 targets. We then used the predicted epitopes to steer additional Protenix-v1 sampling and to compare steered finalists with the highest ipSAE unsteered model. The retrospective best selection across three independent router calls increased mean DockQ from 0.306 to 0.375; DockQ increased from 0.089 to 0.679 for H2321 and from 0.005 to 0.379 for H2346. These results show that publicly available evidence specific to the target antibody-antigen complex can serve as an inference-time signal for epitope localization, guided complex sampling, and model selection. We also release predictions for CASP17 targets whose experimental structures had not been released when the predictions were finalized, providing a prospective test of APEs (https://github.com/CSSB-SNU/ape)."
+    },
+    {
+      "title": "ProFORGE: a composable sequence structure dynamics workflow validated by mechanoprotein design",
+      "authors": "Huang, Y., …, Ye, F.",
+      "venue": "bioRxiv",
+      "date": "27 Nov",
+      "url": "https://doi.org/10.64898/2026.11.25.769315",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.11.25.769315v1.full.pdf",
+      "tags": [
+        "design-models",
+        "plm",
+        "data-generation"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "Designs mechanically resistant GB1-derived proteins using language-model scaffold expansion and steered MD, then validates them by magnetic tweezers, with unfolding forces 5.5–5.8× wild type.",
+      "abstract": "Designing a protein to resist tension requires identifying the contacts that bear the load. We developed ProFORGE to track residues as a scaffold changes length and to select designs by steered molecular dynamics. Starting with the 56-residue GB1 domain, we generated 14,542 candidates using protein language models for scaffold expansion and fixed-backbone design for sequence refinement. Of 182 sequences that passed the initial screen in the final round, 19 also met the AlphaFold 3 confidence threshold. The number of backbone hydrogen bonds between the terminal strands correlated with mean peak force at both simulated pulling speeds (Spearman \\ensuremath{\\rho} = 0.83--0.85). Two 98-residue designs shared less than 10\\% global sequence identity with wild-type GB1. In single-molecule magnetic-tweezers measurements, their most probable unfolding forces were 117.9 and 132.1~pN, or 5.5 and 5.8 times those of the wild-type domains measured on the same tethers."
+    }
+  ],
+  "backlog": [
+    {
+      "title": "Cd2+ Substitution Modulates the Rate of Flavin Reduction in D&#x2011;2-Hydroxyglutarate Dehydrogenase from Pseudomonas aeruginosa PAO1",
+      "url": "https://doi.org/10.1021/acsomega.6c05822",
+      "tags": [
+        "flavin-hydride",
+        "function-prediction"
+      ],
+      "gloss": "Cd2+ tunes flavin reduction in D-2-HGDH"
+    },
+    {
+      "title": "Epitope-conditioned generation of T-cell receptor &#x3b2;-chain CDR3 candidates using a pre-trained transformer model",
+      "url": "https://doi.org/10.1186/s13059-026-04266-w",
+      "tags": [
+        "design-models",
+        "plm"
+      ],
+      "gloss": "epitope-conditioned TCR CDR3 generation, flow-validated activation"
+    },
+    {
+      "title": "Design of mini-protein binders targeting CD46 to enhance complement-dependent cytotoxicity",
+      "url": "https://doi.org/10.1016/j.ijbiomac.2026.155397",
+      "tags": [
+        "design-models",
+        "ml-design"
+      ],
+      "gloss": "CD46 mini-binders via diffusion, 287 pM validated"
+    },
+    {
+      "title": "Benchmarking Protein Structure Tokenizers as Generation Targets for Language Models",
+      "url": "https://arxiv.org/abs/2611.32168",
+      "tags": [
+        "plm-llm",
+        "plm"
+      ],
+      "gloss": "structure tokenizers benchmarked as LM generation targets"
+    },
+    {
+      "title": "SCOPE: Gaussian-regularized graph learning for enzyme catalytic residue prediction",
+      "url": "https://doi.org/10.64898/2026.11.20.768221",
+      "tags": [
+        "function-prediction"
+      ],
+      "gloss": "Catalytic residue graph model, mutagenesis-validated across four enzymes"
+    },
+    {
+      "title": "Biophysics-informed generative models improve activity and thermostability of designed ribozymes",
+      "url": "https://doi.org/10.64898/2026.11.21.768297",
+      "tags": [
+        "design-models",
+        "function-prediction"
+      ],
+      "gloss": "biophysics-guided ribozyme design, experimentally validated thermostability gains"
+    },
+    {
+      "title": "Design of High-Affinity Mini-Protein Drug Conjugates Targeting TROP2",
+      "url": "https://doi.org/10.1021/acs.jmedchem.6c02191",
+      "tags": [
+        "design-models",
+        "ml-design"
+      ],
+      "gloss": "Diffusion-designed TROP2 minibinder drug conjugates, in vivo"
+    },
+    {
+      "title": "Benchmarking Machine Learning Models for Viral Nanobody Epitope Prediction",
+      "url": "https://doi.org/10.1021/acs.jcim.6c02430",
+      "tags": [
+        "structure-prediction"
+      ],
+      "gloss": "AF3 vs Boltz-2 vs Chai-1 nanobody benchmark"
+    },
+    {
+      "title": "Predicting protein electrostatics with protein language models",
+      "url": "https://doi.org/10.1038/s41467-026-78406-y",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "ESM-based pKa prediction, proteome-wide application"
+    },
+    {
+      "title": "Beyond Hard Tokens: Predictive Memory for Multimodal Protein Generation",
+      "url": "https://arxiv.org/abs/2611.32347",
+      "tags": [
+        "design-models",
+        "plm"
+      ],
+      "gloss": "training-free memory for multimodal protein co-generation"
+    },
+    {
+      "title": "FLAb2: Benchmarking reveals that protein AI models cannot yet consistently predict developability properties",
+      "url": "https://doi.org/10.1016/j.patter.2026.101713",
+      "tags": [
+        "data-generation",
+        "function-prediction"
+      ],
+      "gloss": "FLAb2 antibody developability benchmark, 30 models"
+    },
+    {
+      "title": "A2Holo: Dual-Stream Flow Matching of 3D Structure and a Protein Language Model for Conformational Transition Prediction",
+      "url": "https://doi.org/10.64898/2026.11.20.768033",
+      "tags": [
+        "design-models",
+        "structure-prediction",
+        "plm"
+      ],
+      "gloss": "flow matching apo-to-holo with PLM and structure"
+    },
+    {
+      "title": "Evaluating the Generalizability of Machine-Learning-Guided Directed Evolution Across Protein Fitness Landscapes",
+      "url": "https://doi.org/10.64898/2026.11.24.769005",
+      "tags": [
+        "lab-in-loop",
+        "ml-design"
+      ],
+      "gloss": "MLDE benchmark across 16 fitness landscapes"
+    },
+    {
+      "title": "Adaptive Representations for Real-World Enzyme Optimization",
+      "url": "https://doi.org/10.64898/2026.11.26.768777",
+      "tags": [
+        "ml-design",
+        "plm",
+        "lab-in-loop"
+      ],
+      "gloss": "PLM-GP joint fine-tuning for enzyme Bayesian optimization"
+    },
+    {
+      "title": "Confident but misplaced: a model-free ruler for post-translational modification placement by AI structure predictors",
+      "url": "https://doi.org/10.64898/2026.11.26.769521",
+      "tags": [
+        "structure-prediction"
+      ],
+      "gloss": "PTM side-chain placement errors despite high confidence"
+    },
+    {
+      "title": "Structure-guided discovery of zinc enzymes and prediction of acetophenone reduction activity",
+      "url": "https://doi.org/10.64898/2026.11.25.769289",
+      "tags": [
+        "function-prediction",
+        "lab-in-loop",
+        "data-generation"
+      ],
+      "gloss": "Zn-His enzyme mining, acetophenone reduction assays, small-sample ML"
+    },
+    {
+      "title": "Glucose-Methanol-Choline Oxidoreductases in Lignocellulosic Biomass Valorization: From Structure-Function Relationships to Engineered Biocatalysts",
+      "url": "https://doi.org/10.3390/molecules31224158",
+      "tags": [
+        "flavin-hydride"
+      ],
+      "gloss": "Review of FAD-dependent GMC oxidoreductases and engineering"
+    },
+    {
+      "title": "S-PLM-TM enables fast and accurate sequence-based search for remote homologs",
+      "url": "https://doi.org/10.64898/2026.11.16.767046",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "Structure-aware PLM for fast remote homology search"
+    },
+    {
+      "title": "An AI agent guides a pipeline for selective protein interaction inhibitors from discovery across targets to preclinical evaluation",
+      "url": "https://doi.org/10.64898/2026.11.23.768516",
+      "tags": [
+        "plm-llm",
+        "lab-in-loop"
+      ],
+      "gloss": "AI agent pipeline for selective PPI inhibitors, in vivo validation"
+    },
+    {
+      "title": "Tuning evolutionary information in MSAs shapes protein generation and folding",
+      "url": "https://doi.org/10.64898/2026.11.23.768656",
+      "tags": [
+        "design-models",
+        "structure-prediction"
+      ],
+      "gloss": "MSA information tuning shapes generation and folding"
+    },
+    {
+      "title": "EM-Claw: An Experience-Grounded Language-Model Agent for Auto Cryo-EM Single-Particle Analysis",
+      "url": "https://doi.org/10.64898/2026.11.23.768522",
+      "tags": [
+        "plm-llm",
+        "structure-prediction"
+      ],
+      "gloss": "LLM agent for adaptive cryo-EM processing, experience retrieval"
+    },
+    {
+      "title": "De Novo-Designed Alpha-Helical Proteins Enable Ligand-Directed Spectral Tuning",
+      "url": "https://doi.org/10.64898/2026.11.26.769376",
+      "tags": [
+        "design-models"
+      ],
+      "gloss": "de novo helical pocket, ligand-tunable fluorogen spectra, crystal structure"
+    },
+    {
+      "title": "SMSTPred: Protein Language Model Embeddings Predict SAM-Methyltransferase Substrate Specificity and Reveal Metabolite Methyltransferasome Enrichment in Plants and Actinomycetota",
+      "url": "https://doi.org/10.64898/2026.11.13.766537",
+      "tags": [
+        "function-prediction",
+        "plm"
+      ],
+      "gloss": "PLM embeddings predict methyltransferase substrate type"
+    },
+    {
+      "title": "Reconstructing enzyme engineering: an AI-driven paradigm shift in discovery, optimization, and creation",
+      "url": "https://doi.org/10.1007/s11427-026-3498-8",
+      "tags": [
+        "ml-design",
+        "plm",
+        "design-models"
+      ],
+      "gloss": "review of AI-driven enzyme engineering paradigms"
+    },
+    {
+      "title": "GABIF: An Adaptive Guided Graph Denoising Framework for Antibody Conditional Inverse Folding",
+      "url": "https://arxiv.org/abs/2611.29935",
+      "tags": [
+        "design-models",
+        "ml-design"
+      ],
+      "gloss": "affinity-guided discrete diffusion antibody inverse folding"
+    }
+  ]
+}
