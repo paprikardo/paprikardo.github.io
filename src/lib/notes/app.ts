@@ -2,12 +2,12 @@
 // ?note=<id>), and saving/syncing. Every tab and device saves the whole board; concurrent
 // changes are merged automatically (see merge() in model.ts).
 import { github, compress, extOf, Conflict, AuthError, type Backend } from "./storage";
-import { emptyBoard, normalize, merge, uid, placeFree, nextColor, GROUP_COLORS, type Board, type Note } from "./model";
+import { emptyBoard, normalize, merge, uid, placeFree, nextColor, GROUP_COLORS, MAIN, type Board, type Note } from "./model";
 import { createGraph, NODE_W } from "./graph";
 import { renderMarkdown, imagesIn, plain } from "./md";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const AUTH = "notes-auth", DRAFT = "notes-draft", VIEW = "notes-view", MODE = "notes-editor-mode";
+const AUTH = "notes-auth", DRAFT = "notes-draft", VIEW = "notes-view", MODE = "notes-editor-mode", CURRENT = "notes-board";
 const store = {
   get(k: string) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } },
   set(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -27,6 +27,19 @@ let base: Board = emptyBoard(); // last version this tab and the server agreed o
 let sha: string | null = null;
 let rev = 0, savedRev = 0, saving = false, failed = false, uploads = 0, retries = 0, timer = 0;
 let view: "list" | "graph" = "list";
+let current: string = store.get(CURRENT) ?? MAIN; // board on screen
+const views = new Map<string, { tx: number; ty: number; k: number }>(); // graph viewport per board
+
+/** The part of the file that is on the current board. */
+function onScreen(): Board {
+  const notes = board.notes.filter((n) => n.board === current);
+  const ids = new Set(notes.map((n) => n.id));
+  return {
+    version: 2, boards: board.boards, notes,
+    groups: board.groups.filter((g) => g.board === current),
+    edges: board.edges.filter((e) => ids.has(e.from) && ids.has(e.to)),
+  };
+}
 const channel = "BroadcastChannel" in window ? new BroadcastChannel("notes") : null;
 
 // ---------- images (fetched once per tab, kept as object URLs) ----------
@@ -42,7 +55,11 @@ function imageUrl(path: string) {
 }
 
 const graph = createGraph($("graph"), {
-  board: () => board, imageUrl, changed,
+  board: onScreen, imageUrl, changed,
+  addEdge: (from, to) => { board.edges.push({ id: uid(), from, to }); changed(); },
+  removeEdge: (id) => { board.edges = board.edges.filter((e) => e.id !== id); changed(); },
+  dragOver: (_id, cx, cy) => highlightTab(tabAt(cx, cy)),
+  drop: (id, cx, cy) => { highlightTab(null); const t = tabAt(cx, cy); return !!t && moveNote(id, t); },
   open: (id, newWindow) => (newWindow ? openWindow(id) : openEditor(id)),
   create: (x, y, group) => openEditor(newNote({ x, y, group }).id),
   editGroup,
@@ -127,7 +144,7 @@ function newNote(opts: { x?: number; y?: number; group?: string } = {}) {
   let { x, y } = opts;
   if (x === undefined || y === undefined) { const c = graph.center(); x = c.x - NODE_W / 2; y = c.y - 40; }
   const now = new Date().toISOString();
-  const n: Note = { id: uid(), title: "", text: "", images: [], ...placeFree(board, x, y), group: opts.group, created: now, updated: now };
+  const n: Note = { id: uid(), title: "", text: "", images: [], ...placeFree(board, x, y), board: current, group: opts.group, created: now, updated: now };
   board.notes.push(n);
   changed(); render();
   return n;
@@ -163,7 +180,7 @@ function swatches(el: HTMLElement, value: number | undefined, allowNone: boolean
 }
 
 function newGroup(name: string, at: { x: number; y: number }, w = 480, h = 300) {
-  const g = { id: uid(), name, color: nextColor(board), x: Math.round(at.x), y: Math.round(at.y), w, h };
+  const g = { id: uid(), board: current, name, color: nextColor(board), x: Math.round(at.x), y: Math.round(at.y), w, h };
   board.groups.push(g);
   return g;
 }
@@ -210,12 +227,20 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
 function renderList() {
   const q = ($("search") as HTMLInputElement).value.trim().toLowerCase();
   const groups = new Map(board.groups.map((g) => [g.id, g]));
+  const boardName = new Map(board.boards.map((b) => [b.id, b.name]));
   const list = board.notes
-    .filter((n) => !q || `${n.title}\n${n.text}`.toLowerCase().includes(q))
+    .filter((n) => (q ? `${n.title}\n${n.text}`.toLowerCase().includes(q) : n.board === current)) // search looks in every board
     .sort((a, b) => b.updated.localeCompare(a.updated));
   $("cards").replaceChildren(...list.map((n) => {
     const c = document.createElement("a");
     c.className = "card ncard"; c.href = `/notes/?note=${encodeURIComponent(n.id)}`;
+    c.draggable = true;
+    c.addEventListener("dragstart", (e) => {
+      e.dataTransfer?.setData(NOTE_MIME, n.id);
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+      document.body.classList.add("notedrag");
+    });
+    c.addEventListener("dragend", () => { document.body.classList.remove("notedrag"); highlightTab(null); });
     if (n.color !== undefined) c.dataset.color = String(n.color);
     c.addEventListener("click", (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let the browser open a new tab
@@ -234,16 +259,117 @@ function renderList() {
     if (snippet) { const p = document.createElement("p"); p.textContent = snippet; body.append(p); }
     const meta = document.createElement("span"); meta.className = "meta mono";
     meta.append(fmt(n.updated));
+    if (q && n.board !== current) { const s = document.createElement("span"); s.textContent = `· ${boardName.get(n.board) ?? ""}`; meta.append(s); }
     const g = n.group ? groups.get(n.group) : undefined;
     if (g) { const s = document.createElement("span"); s.className = "gtag"; s.dataset.color = String(g.color); s.textContent = g.name; meta.append(s); }
     body.append(meta); c.append(body);
     return c;
   }));
-  $("list-empty").hidden = board.notes.length > 0;
+  $("list-empty").hidden = list.length > 0 || !!q;
 }
+
+// ---------- boards ----------
+const NOTE_MIME = "application/x-note-id";
+const tabAt = (cx: number, cy: number) =>
+  document.elementFromPoint(cx, cy)?.closest<HTMLElement>("[data-board]")?.dataset.board ?? null;
+function highlightTab(id: string | null) {
+  for (const t of document.querySelectorAll<HTMLElement>("[data-board]")) t.classList.toggle("drop", t.dataset.board === id && id !== current);
+}
+let flashTimer = 0;
+function flash(msg: string) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(flashTimer); flashTimer = window.setTimeout(() => (t.hidden = true), 2200);
+}
+
+function renderBoards() {
+  if (!board.boards.some((b) => b.id === current)) current = MAIN;
+  const counts = new Map<string, number>();
+  for (const n of board.notes) counts.set(n.board, (counts.get(n.board) ?? 0) + 1);
+  const tabs = board.boards.map((b) => {
+    const t = document.createElement("button");
+    t.type = "button"; t.className = "btab"; t.dataset.board = b.id;
+    t.setAttribute("aria-pressed", String(b.id === current));
+    t.title = b.id === current ? "Click to rename or delete" : "Switch board — or drop a note here to move it";
+    const name = document.createElement("span"); name.textContent = b.name;
+    const count = document.createElement("span"); count.className = "bcount"; count.textContent = String(counts.get(b.id) ?? 0);
+    t.append(name, count);
+    t.addEventListener("click", () => (b.id === current ? editBoard(b.id) : switchBoard(b.id)));
+    t.addEventListener("dragover", (e) => {
+      if (!e.dataTransfer?.types.includes(NOTE_MIME)) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = "move"; highlightTab(b.id);
+    });
+    t.addEventListener("dragleave", () => highlightTab(null));
+    t.addEventListener("drop", (e) => {
+      const id = e.dataTransfer?.getData(NOTE_MIME); if (!id) return;
+      e.preventDefault(); highlightTab(null); moveNote(id, b.id);
+    });
+    return t;
+  });
+  const add = document.createElement("button");
+  add.type = "button"; add.className = "btab add"; add.textContent = "+ Board";
+  add.addEventListener("click", () => {
+    const name = prompt("Name of the new board")?.trim(); if (!name) return;
+    const id = uid();
+    board.boards.push({ id, name });
+    changed(); switchBoard(id);
+  });
+  $("boards").replaceChildren(...tabs, add);
+}
+
+function switchBoard(id: string) {
+  if (view === "graph") views.set(current, graph.getView());
+  current = id; store.set(CURRENT, id);
+  graph.setView(views.get(id) ?? null);
+  render();
+}
+
+/** Move a note to another board: it leaves its group, arrows to notes left behind are removed. */
+function moveNote(id: string, target: string): boolean {
+  const n = board.notes.find((x) => x.id === id);
+  const dest = board.boards.find((b) => b.id === target);
+  if (!n || !dest || n.board === target) return false;
+  const others = board.notes.filter((m) => m.board === target);
+  const pos = others.length
+    ? { x: Math.max(...others.map((m) => m.x)) + 240, y: Math.min(...others.map((m) => m.y)) }
+    : { x: 0, y: 0 };
+  n.board = target; n.group = undefined;
+  Object.assign(n, placeFree(board, pos.x, pos.y));
+  const where = new Map(board.notes.map((m) => [m.id, m.board]));
+  board.edges = board.edges.filter((e) => where.get(e.from) === where.get(e.to));
+  touch(n); render();
+  if (curId === id) { fillGroups(); fillBoards(); }
+  flash(`Moved “${n.title || "Untitled"}” to ${dest.name}`);
+  return true;
+}
+
+const be = $("board-ed") as HTMLDialogElement, beName = $("be-name") as HTMLInputElement;
+function editBoard(id: string) {
+  const b = board.boards.find((x) => x.id === id); if (!b) return;
+  beName.value = b.name;
+  ($("be-delete") as HTMLButtonElement).hidden = id === MAIN;
+  be.dataset.board = id;
+  be.showModal();
+}
+beName.addEventListener("input", () => {
+  const b = board.boards.find((x) => x.id === be.dataset.board);
+  if (b && beName.value.trim()) { b.name = beName.value.trim(); changed(); renderBoards(); }
+});
+$("be-delete").addEventListener("click", () => {
+  const id = be.dataset.board; if (!id || id === MAIN) return;
+  const b = board.boards.find((x) => x.id === id)!;
+  const notes = board.notes.filter((n) => n.board === id);
+  if (!confirm(`Delete the board “${b.name}”?${notes.length ? ` Its ${notes.length} note(s) move to Main.` : ""}`)) return;
+  for (const n of notes) { n.board = MAIN; n.group = undefined; }
+  board.groups = board.groups.filter((g) => g.board !== id);
+  board.boards = board.boards.filter((x) => x.id !== id);
+  const where = new Map(board.notes.map((m) => [m.id, m.board]));
+  board.edges = board.edges.filter((e) => where.get(e.from) === where.get(e.to));
+  changed(); be.close(); switchBoard(MAIN);
+});
+be.addEventListener("click", (e) => { if (e.target === be) be.close(); });
 $("search").addEventListener("input", renderList);
 
-function render() { if (single) return; if (view === "list") renderList(); else graph.render(); }
+function render() { if (single) return; renderBoards(); if (view === "list") renderList(); else graph.render(); }
 
 function setView(v: "list" | "graph") {
   view = v; store.set(VIEW, v);
@@ -251,6 +377,7 @@ function setView(v: "list" | "graph") {
   $("list").hidden = v !== "list"; $("search").hidden = v !== "list"; $("graph").hidden = v !== "graph";
   $("new-group").hidden = v !== "graph";
   $("app").classList.toggle("gmode", v === "graph");
+  renderBoards(); // before the graph measures itself (the tab row takes space)
   if (v === "graph") graph.show(); else renderList();
 }
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-view]")) b.addEventListener("click", () => setView(b.dataset.view as "list" | "graph"));
@@ -259,7 +386,7 @@ $("new-note").addEventListener("click", () => openEditor(newNote().id));
 // ---------- editor ----------
 const ed = $("editor") as HTMLDialogElement;
 const edTitle = $("ed-title") as HTMLInputElement, edText = $("ed-text") as HTMLTextAreaElement;
-const edGroup = $("ed-group") as HTMLSelectElement, mdBox = $("ed-md"), prev = $("ed-prev");
+const edGroup = $("ed-group") as HTMLSelectElement, edBoard = $("ed-board") as HTMLSelectElement, mdBox = $("ed-md"), prev = $("ed-prev");
 let curId: string | null = null;
 const cur = () => (curId ? board.notes.find((n) => n.id === curId) : undefined);
 const touch = (n: Note) => { n.updated = new Date().toISOString(); changed(); };
@@ -291,7 +418,7 @@ function openEditor(id: string) {
   const n = board.notes.find((x) => x.id === id); if (!n) return;
   curId = id;
   edTitle.value = n.title; edText.value = n.text;
-  fillGroups();
+  fillGroups(); fillBoards();
   swatches($("ed-colors"), n.color, true, (c) => { const m = cur(); if (m) { m.color = c; touch(m); } });
   const saved = store.get(MODE) as Mode | null;
   setMode(saved ?? (single && wide() ? "split" : "write"), false);
@@ -313,15 +440,21 @@ function syncEditor() {
   };
   put(edTitle, n.title);
   if (edText.value !== n.text) { put(edText, n.text); renderPreview(); }
-  fillGroups();
+  fillGroups(); fillBoards();
 }
 
+const opt = (v: string, label: string) => { const o = document.createElement("option"); o.value = v; o.textContent = label; return o; };
 function fillGroups() {
   const n = cur();
-  const opt = (v: string, label: string) => { const o = document.createElement("option"); o.value = v; o.textContent = label; return o; };
-  edGroup.replaceChildren(opt("", "No group"), ...board.groups.map((g) => opt(g.id, g.name)), opt("__new", "New group…"));
+  const groups = board.groups.filter((g) => g.board === (n?.board ?? current));
+  edGroup.replaceChildren(opt("", "No group"), ...groups.map((g) => opt(g.id, g.name)), opt("__new", "New group…"));
   edGroup.value = n?.group ?? "";
 }
+function fillBoards() {
+  edBoard.replaceChildren(...board.boards.map((b) => opt(b.id, `Board: ${b.name}`)));
+  edBoard.value = cur()?.board ?? current;
+}
+edBoard.addEventListener("change", () => { if (curId) moveNote(curId, edBoard.value); });
 
 edTitle.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); edText.focus(); } });
 edTitle.addEventListener("input", () => {
@@ -344,6 +477,7 @@ edGroup.addEventListener("change", () => {
     const name = prompt("Name of the new group")?.trim();
     if (!name) { fillGroups(); return; }
     gid = newGroup(name, { x: n.x - 24, y: n.y - 44 }, 280, 220).id; // frame around the note
+    board.groups[board.groups.length - 1].board = n.board;
   } else if (gid) {
     // Move the note into its new group's frame (or below its lowest note) so the frame stays compact.
     const g = board.groups.find((x) => x.id === gid)!;

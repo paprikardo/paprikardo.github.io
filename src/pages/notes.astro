@@ -39,6 +39,8 @@ import "../styles/notes.css";
       <button class="btn primary" id="new-note" type="button">+ Note</button>
       <button class="btn ghost" id="lock-btn" type="button" title="Forget the token on this device">Lock</button>
     </div>
+    <nav class="nboards" id="boards" aria-label="Boards"></nav>
+    <div class="ntoast" id="toast" role="status" hidden></div>
     <div id="list" class="nlist">
       <div class="ncards" id="cards"></div>
       <p class="nempty" id="list-empty" hidden>No notes yet. Press “+ Note”, or paste / drop a screenshot anywhere on this page.</p>
@@ -68,6 +70,7 @@ import "../styles/notes.css";
       <div class="nrow"><span class="mono muted">Colour</span><div class="nswatches" id="ed-colors"></div></div>
       <div class="nfoot">
         <select id="ed-group" aria-label="Group"></select>
+        <select id="ed-board" aria-label="Board"></select>
         <button class="btn danger" id="ed-delete" type="button">Delete</button>
         <button class="btn primary" value="done">Done</button>
       </div>
@@ -81,6 +84,17 @@ import "../styles/notes.css";
       <p class="muted mono" style="margin:0">Drag notes into the frame to add them. Dragging them out stretches the frame; use a note's group menu to take it out.</p>
       <div class="nfoot">
         <button class="btn danger" id="ge-delete" type="button">Delete group</button>
+        <span class="nspacer"></span>
+        <button class="btn primary" value="done">Done</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="board-ed" class="neditor nsmall" aria-label="Edit board">
+    <form method="dialog">
+      <input id="be-name" class="ntitle" placeholder="Board name" autocomplete="off" />
+      <p class="muted mono" style="margin:0">Drag notes onto a board tab to move them there (or use “Board” in a note’s editor).</p>
+      <div class="nfoot">
+        <button class="btn danger" id="be-delete" type="button">Delete board</button>
         <span class="nspacer"></span>
         <button class="btn primary" value="done">Done</button>
       </div>

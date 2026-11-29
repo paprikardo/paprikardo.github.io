@@ -2,11 +2,18 @@
 // Mouse: drag background to pan, ctrl/⌘ + wheel or pinch to zoom, drag a card to move it,
 // drag a card's dot onto another card to connect, double-click background for a new note.
 // Touch: one finger pans/moves, two fingers zoom.
-import { uid, type Board } from "./model";
+import type { Board } from "./model";
 import { imagesIn, plain } from "./md";
 
 type Opts = {
+  /** The notes, arrows and groups of the board on screen (arrays may be filtered copies). */
   board: () => Board;
+  addEdge: (from: string, to: string) => void;
+  removeEdge: (id: string) => void;
+  /** While a note is dragged: is the pointer over something outside the canvas (a board tab)? */
+  dragOver?: (id: string, cx: number, cy: number) => void;
+  /** Dropped outside the canvas; return true if it was handled (e.g. moved to another board). */
+  drop?: (id: string, cx: number, cy: number) => boolean;
   imageUrl: (path: string) => Promise<string>;
   open: (id: string, newWindow?: boolean) => void;
   changed: () => void;
@@ -294,6 +301,7 @@ export function createGraph(el: HTMLElement, o: Opts) {
       const d = nodes.get(m.id)!;
       d.style.left = `${n.x}px`; d.style.top = `${n.y}px`;
       dropTarget = groupAt(m.id);
+      o.dragOver?.(m.id, e.clientX, e.clientY);
       layout();
     } else if (m.kind === "resize") {
       const g = o.board().groups.find((x) => x.id === m.gid); if (!g) return;
@@ -340,8 +348,7 @@ export function createGraph(el: HTMLElement, o: Opts) {
     const to = m.over?.dataset.id;
     const b = o.board();
     if (e && to && !b.edges.some((x) => x.from === m.from && x.to === to)) {
-      b.edges.push({ id: uid(), from: m.from, to });
-      o.changed();
+      o.addEdge(m.from, to);
     }
     layout();
   }
@@ -357,6 +364,8 @@ export function createGraph(el: HTMLElement, o: Opts) {
     if (m.kind === "node") {
       nodes.get(m.id)?.classList.remove("dragging");
       if (!m.moved) { if (e.type === "pointerup") o.open(m.id, e.metaKey || e.ctrlKey); return; }
+      const outside = !el.contains(document.elementFromPoint(e.clientX, e.clientY));
+      if (e.type === "pointerup" && outside && o.drop?.(m.id, e.clientX, e.clientY)) { dropTarget = null; render(); return; }
     }
     if (m.kind === "group" && !m.moved && m.label && e.type === "pointerup") return o.editGroup(m.gid);
     if (m.kind === "node" || m.kind === "group" || m.kind === "resize") finishDrag(m);
@@ -374,9 +383,8 @@ export function createGraph(el: HTMLElement, o: Opts) {
 
   const removeSelected = () => {
     if (!selected) return;
-    const b = o.board();
-    b.edges = b.edges.filter((x) => x.id !== selected);
-    selected = null; o.changed(); layout();
+    const id = selected;
+    selected = null; o.removeEdge(id); layout();
   };
   del.addEventListener("click", removeSelected);
   document.addEventListener("keydown", (e) => {
@@ -392,6 +400,10 @@ export function createGraph(el: HTMLElement, o: Opts) {
     render,
     fit,
     toWorld,
+    getView: () => ({ tx, ty, k }),
+    setView(v: { tx: number; ty: number; k: number } | null) {
+      if (v) { ({ tx, ty, k } = v); apply(); fitted = true; } else fitted = false;
+    },
     /** Call when the view becomes visible. */
     show() { render(); if (!fitted) { fit(); fitted = true; } },
     /** Pan so that a world point is in the middle of the view. */
