@@ -1,0 +1,386 @@
+{
+  "week": "2026-W49",
+  "range": "23 November 2026 – 30 November 2026",
+  "screened": 200,
+  "generated": "2026-11-30T16:24:26.065Z",
+  "model": "claude-haiku (via Claude Code)",
+  "picks": [
+    {
+      "title": "Overcoming substrate inhibition of Arabidopsis thaliana ene-reductase via microenvironment reprogramming for efficient raspberry ketone production",
+      "authors": "Huang, S, …, Song, W",
+      "venue": "Bioresour Technol",
+      "date": "2026",
+      "url": "https://doi.org/10.1016/j.biortech.2026.136316",
+      "tags": [
+        "flavin-hydride",
+        "function-prediction"
+      ],
+      "label": "read",
+      "score": 0.9,
+      "summary": "Hydrophilicity-guided engineering of an Arabidopsis ene-reductase relieves substrate inhibition, giving 104.6 g/L raspberry ketone with cofactor regeneration.",
+      "abstract": "Raspberry ketone (RK) is an important aroma compound widely used in foods, fragrances, and related products, yet its efficient bioproduction remains limited by low catalytic efficiency and severe substrate inhibition under high substrate loading. Here, an intensified two-enzyme cascade was developed by integrating pathway engineering with structure-guided microenvironment remodeling of the Arabidopsis thaliana ene-reductase AtQOR. To relieve substrate inhibition, a serine-directed hydrophilicity scanning strategy combined with iterative hydrophilic library construction was applied, yielding an improved variant, AtQORM4, with enhanced catalytic efficiency, substrate tolerance, and thermal stability. When coupled with a formate dehydrogenase-based cofactor regeneration module, the engineered cascade afforded 104.6&#xa0;g&#xb7;L-1 RK within 20&#xa0;h under high substrate loading. Notably, raspberry alcohol, a common over-reduction byproduct, was not detected in the reaction mixture by GC, and RK with a purity of >99% was obtained after downstream purification. Mechanistic simulations further suggested that microenvironment remodeling altered substrate-pocket interactions and potentially alleviated excessive hydrophobic confinement, providing a molecular rationale for the improved catalytic performance. Collectively, this work establishes an efficient and selective biocatalytic route for high-purity RK production and provides useful insight into enzyme engineering for flavor compound biosynthesis."
+    },
+    {
+      "title": "ML-guided Directed Evolution for Multi-objective Biosensor Design",
+      "authors": "Palutla, A., …, Tebo, A. G.",
+      "venue": "bioRxiv",
+      "date": "30 Nov",
+      "url": "https://doi.org/10.64898/2026.11.26.768717",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.11.26.768717v1.full.pdf",
+      "tags": [
+        "lab-in-loop",
+        "ml-design",
+        "data-generation"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Sequence-to-function models guided multi-objective evolution of GCaMP biosensors; 38 designs were tested and several rival jGCaMP8s.",
+      "abstract": "Engineering fluorescent protein biosensors to optimally report on physiological dynamics requires balancing multiple competing objectives such as sensitivity and kinetics. Machine learning methods, in combination with multi-objective optimization, offer a way to accelerate this process while navigating tradeoffs, but have not yet been applied to fluorescent biosensor engineering. In this work, we screened a library of randomly-mutated GCaMP variants in cultured neurons and used the resulting dataset to benchmark sequence-to-function models. The best model architecture was then used to guide iterative in silico directed evolution selecting for sequences that expand the sensitivity-kinetics tradeoff curve. A set of 38 designed sequences was experimentally validated, demonstrating measured sensitivity and kinetics that strongly correlate with model predictions. The designed variants are 4.5x more likely to extend the measured tradeoff curve than a baseline of randomly-mutated variants derived from fitness-matched parents. We highlight three designed variants that are competitive with jGCaMP8s at every stimulus level - one with a larger amplitude response, one with faster decay kinetics, and one with intermediate sensitivity and kinetics. These results demonstrate that multi-objective optimization methods paired with sequence-to-function models can be used to efficiently produce competitive biosensors with diverse functional properties."
+    },
+    {
+      "title": "Rotational interdomain twisting as a general mechanism for electron-transfer competence in cytochrome P450 reductases",
+      "authors": "Fu, X, …, Kurisu, G",
+      "venue": "Acta Crystallogr D Struct Biol",
+      "date": "2026",
+      "url": "https://doi.org/10.1107/S2059798326011903",
+      "tags": [
+        "flavin-hydride"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Three crystal structures of a plant CPR across electron-transfer states reveal FMN-domain twisting that tunes FAD-FMN coupling and P450 electron transfer.",
+      "abstract": "Cytochrome P450 reductases (CPRs) mediate electron transfer from NADPH to microsomal P450s, but the classical open-closed domain model does not fully explain the catalytic plasticity of plant CPRs. Here, we report three high-resolution crystal structures of the licorice class I CPR from a higher dicotyledon (GuCPR1) in oxidized apo (pre-electron transfer), NADPH-soaked (electron transfer ongoing) and NADP+-bound (post-electron transfer) states, providing a continuous structural trajectory within a single sequence background. Across these states, the enzyme remains globally compact; however, local rearrangements at the flavin adenine dinucleotide (FAD)-flavin mononucleotide (FMN) interface and NADP(H) pocket, including a post-ET &#x3c0;-&#x3c0; stacking interaction between the FAD adenosine and NADP+ nicotinamide rings, reduce interflavin electronic coupling by an order of magnitude without large-scale domain opening. In the FMN domain, a redox-linked tyrosine-glycine (Y-G) flip, together with concerted shifts of a plant-specific acidic cluster, remodels the electrostatic environment and docking contour. A comparison between principal component analysis of molecular-dynamics simulations of GuCPR1 and the elastic network model-based normal-mode analysis of homologous animal, fungal and plant CPRs shows that GuCPR1 occupies an intermediate position along a conserved rotational twist coordinate in which twist amplitude and interface packing, rather than simple distance changes, tune electron-transfer competence. Collectively, these findings support a model of rotational twist of the FMN domain on a conserved diflavin scaffold and provide a structural basis for rational tuning of CPR-P450 coupling and electron transfer in specialized plant metabolism."
+    },
+    {
+      "title": "A Plug-and-Play Photoenzymatic Platform for the Asymmetric Synthesis of Chiral &#x3b3;-Aryl Esters",
+      "authors": "Fan, XY, …, Wang, N",
+      "venue": "J Org Chem",
+      "date": "2026",
+      "url": "https://doi.org/10.1021/acs.joc.6c02448",
+      "tags": [
+        "flavin-hydride"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Reconstitutes apo flavin-dependent ene-reductases with exogenous FMN, forming a light-harvesting complex for asymmetric photoenzymatic radical reactions with high ee. Experimental.",
+      "abstract": "Flavin-dependent ene-reductases are powerful platforms for light-driven radical biocatalysis, but inherent cofactor deficiency during heterologous expression often limits their efficacy. Herein, we report a strategy to reclaim these vacant apoenzymes as preorganized macromolecular hosts. This plug-and-play photoenzymatic system utilizes exogenous flavin mononucleotide to drive the asymmetric synthesis of chiral &#x3b3;-aryl esters. Thermodynamic and biophysical profiling reveals that the exogenous cofactor does not act as a freely diffusing photosensitizer. Instead, a large negative heat capacity change (&#x394;Cp = -5.788 kJ/mol&#xb7;K) and a local secondary structure rearrangement (decreased &#x3b1;-helix with compensatory antiparallel &#x3b2;-sheet expansion) demonstrate that exogenous flavin mononucleotide integration is driven by extensive desolvation and structurally coupled folding within the vacant cavities. This in situ reconstitution forms a highly organized ternary complex, serving as a primary light-harvesting antenna. Visible-light excitation triggers single-electron transfer, confining the radical cascade within the pocket to achieve yields up to 92% and enantioselectivity exceeding 99% ee. Combining isothermal titration calorimetry and circular dichroism analyses, this work elucidates the thermodynamic and structural basis of cofactor-deficient biocatalyst reconstitution for precision asymmetric photoredox catalysis."
+    },
+    {
+      "title": "EvoSeq: A Eukaryotic Sequence-Function Profiling Platform for AI-Guided Engineering of Genome-Editing Enzymes",
+      "authors": "Shen, J, …, Lu, Y",
+      "venue": "Adv Sci (Weinh)",
+      "date": "2026",
+      "url": "https://doi.org/10.1002/advs.78685",
+      "tags": [
+        "lab-in-loop",
+        "data-generation"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Sequencing-based yeast platform profiles genome-editor variants at scale and uses active learning, with HepG2 validation of improved base editors.",
+      "abstract": "Artificial intelligence is reshaping protein engineering, yet progress remains constrained by the limited availability of scalable, normalized sequence-activity datasets and experimental benchmarks. Reported here is Evolution by Sequencing (EvoSeq), a sequencing-based profiling platform for genome-editing enzymes that links each variant to a reporter sequence change, enabling activity and variant sequence to be quantified together by next-generation sequencing. Representative sequencing-assisted workflows either require separate functional assays or were performed in bacteria. EvoSeq performs sequence-activity profiling in eukaryotic yeast system with reduced background by up to 95-fold compared to bacterial system, positioning EvoSeq as a pooled eukaryotic alternative to workflows that require separate functional assays and to approaches demonstrated primarily in bacteria. Application to adenine base editor evolution identifies variants with 1.4-fold higher on-target activity at a HBG gene target and threefold lower off-target editing at PCSK9 after mRNA-lipid nanoparticle validation in HepG2 cells. An intron-embedded homologous-recombination recording strategy further enables direct evolution of the large Cas12i nuclease CasY7 and supports active learning, increasing the hit rate of model-nominated mutational windows compared with manual selection. EvoSeq therefore provides an experimental benchmarking method for AI-guided protein-design algorithms and AI-compatible sequence-activity profiling platform for engineering genome editors in eukaryotic cells."
+    },
+    {
+      "title": "ProFORGE: a composable sequence structure dynamics workflow validated by mechanoprotein design",
+      "authors": "Huang, Y., …, Ye, F.",
+      "venue": "bioRxiv",
+      "date": "27 Nov",
+      "url": "https://doi.org/10.64898/2026.11.25.769315",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.11.25.769315v1.full.pdf",
+      "tags": [
+        "design-models",
+        "plm"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Protein language models expand GB1 scaffolds, then steered MD selects mechanoprotein designs; magnetic tweezers confirm 5–6× higher unfolding forces.",
+      "abstract": "Designing a protein to resist tension requires identifying the contacts that bear the load. We developed ProFORGE to track residues as a scaffold changes length and to select designs by steered molecular dynamics. Starting with the 56-residue GB1 domain, we generated 14,542 candidates using protein language models for scaffold expansion and fixed-backbone design for sequence refinement. Of 182 sequences that passed the initial screen in the final round, 19 also met the AlphaFold 3 confidence threshold. The number of backbone hydrogen bonds between the terminal strands correlated with mean peak force at both simulated pulling speeds (Spearman \\ensuremath{\\rho} = 0.83--0.85). Two 98-residue designs shared less than 10\\% global sequence identity with wild-type GB1. In single-molecule magnetic-tweezers measurements, their most probable unfolding forces were 117.9 and 132.1~pN, or 5.5 and 5.8 times those of the wild-type domains measured on the same tethers."
+    },
+    {
+      "title": "Rapid Validation of AI-designed Drugs via 384-channel Parallel Kinetic Analysis in an Autonomous Laboratory",
+      "authors": "Huang, L., …, Liu, G. L.",
+      "venue": "bioRxiv",
+      "date": "29 Nov",
+      "url": "https://doi.org/10.64898/2026.11.28.769932",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.11.28.769932v1.full.pdf",
+      "tags": [
+        "lab-in-loop",
+        "data-generation"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "384-channel metasurface SPR platform in an autonomous lab; physical interface scores predict binder affinity better than pLDDT or ipTM.",
+      "abstract": "While AI-driven protein design rapidly generates vast candidate sequences, experimental affinity screening remains a rate-limiting step in drug discovery. Conventional surface plasmon resonance (SPR) provides real-time kinetics but is limited in channel number, requiring weeks to months for large-scale validation and thereby hindering the design-build-test-learn (DBTL) cycle. Here, we report a fully automated 384-Channel throughput metasurface plasmon resonance (MetaSPR) imaging platform designed to address this throughput challenge. The system integrates three key innovations: a semiconductor-enhanced nanoplasmonic chip providing >3-fold signal amplification, an AI-driven machine vision system enabling truly simultaneous kinetics measurement from all 384 channels at 100 Hz, and a multivalent 3D-hydrogel interface that suppresses non-specific adsorption, enabling direct analysis of unpurified samples. An innovative design combining an automated liquid-handling module with a tubeless parallel detection architecture eliminates sequential scanning, reducing large-scale kinetic screening from weeks to hours. Within a single unattended run, the system completes high-throughput screening of 384 crude samples and a 15 * 15 pairwise epitope binning in 30 minutes, representing a >10-fold efficiency improvement over conventional label-free techniques. To validate its role in the AI loop, we observed conflicting ranking predictions across 141 AI-designed sequences and constructed a 48-candidate adversarial panel to resolve these discrepancies. Screening these binders on our platform (384 kinetic curves in 15 minutes) revealed that physical interface parameters (e.g., ICs) predict experimental KD with far greater accuracy than conventional AI geometric scores (e.g., pLDDT, ipTM). These results indicate that wet-lab kinetic feedback is needed to correct biases in computational scoring. By aligning wet-lab throughput with computational capacity, this platform provides a scalable basis for closed-loop AI-driven biotherapeutic discovery."
+    },
+    {
+      "title": "Generating proteins with computationally predicted functions and multiple states via multimodal diffusion",
+      "authors": "Jing, B, …, Berger, B",
+      "venue": "Nat Mach Intell",
+      "date": "2026",
+      "url": "https://doi.org/10.1038/s42256-026-01329-2",
+      "tags": [
+        "design-models",
+        "function-prediction"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "Multimodal sequence-structure diffusion model conditioned on GO functions, with multi-state scaffolding of active sites; validation is mostly computational.",
+      "abstract": "Generating proteins with the full diversity and complexity of functions found in nature is a grand challenge in protein design. Here we present protein diffusion transformer (ProDiT), a multimodal diffusion model that unifies sequence and structure modelling paradigms to enable the generation of proteins with computationally predicted functions at scale. Trained on sequences, three-dimensional structures and annotations for 128&#x2009;million proteins across the evolutionary landscape, ProDiT generates diverse, novel proteins that are computationally predicted to preserve known active- and binding-site motifs and can be conditioned on a wide range of molecular functions, spanning 463 Gene Ontology terms. We introduce a diffusion sampling protocol to design proteins with multiple functional states, and illustrate this protocol by computationally scaffolding enzymatic active sites from carbonic anhydrase and lysozyme such that they are predicted to be deactivated by a calcium effector. Our results showcase the capacity of ProDiT to satisfy design specifications inaccessible to existing generative models, thereby expanding the protein design toolkit."
+    },
+    {
+      "title": "FLAb2: Benchmarking reveals that protein AI models cannot yet consistently predict developability properties",
+      "authors": "Chungyoun, M, Gray, JJ",
+      "venue": "Patterns (N Y)",
+      "date": "2026",
+      "url": "https://doi.org/10.1016/j.patter.2026.101713",
+      "tags": [
+        "data-generation",
+        "plm",
+        "function-prediction"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "Large antibody developability benchmark shows most AI models fail to predict properties; training data size matters more than architecture.",
+      "abstract": "We introduce the Fitness Landscape for Antibodies (FLAb2), the largest public benchmark for therapeutic antibody design, comprising developability data for over 4 million antibodies across 32 studies and covering 7 properties: thermostability, expression, aggregation, binding affinity, pharmacokinetics, polyreactivity, and immunogenicity. Evaluating 30 AI and biophysical models, we find that most (80%) fail to produce statistically significant correlations. No model performs well across all properties. Some pretrained models (IgLM, ProGen2, Chai-1, ESM2, ISM, and IgFold) show significant zero-shot correlations for select properties. Fine-tuning with &#x2265;102 points helps for thermostability, aggregation, and binding though polyreactivity and pharmacokinetics lack sufficient data. With enough data (103 points), a fine-tuned one-hot encoding model matches billion-parameter models. Training data matters more than architecture, and intrinsic properties (thermostability) are predicted more readily than extrinsic ones (immunogenicity and pharmacokinetics). Partial correlation analysis shows that germline distance accounts for &#x223c;37% of language models' apparent predictive power."
+    },
+    {
+      "title": "Adaptive Representations for Real-World Enzyme Optimization",
+      "authors": "Thakur, S., Segura, D. M., Schwaller, P.",
+      "venue": "bioRxiv",
+      "date": "27 Nov",
+      "url": "https://doi.org/10.64898/2026.11.26.768777",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.11.26.768777v1.full.pdf",
+      "tags": [
+        "plm",
+        "ml-design"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "Jointly fine-tunes a protein language model with a Gaussian process for Bayesian optimization of enzyme landscapes, with a new mutation-site pooling. Mostly retrospective.",
+      "abstract": "Protein fitness landscapes are highly rugged, giving rise to complex optimization landscapes. Bayesian optimization (BO) with Gaussian processes (GPs) is widely used in protein engineering for its sample efficiency and calibrated uncertainty estimates. Here, we study a joint fine-tuning framework of a protein language model (PLM) and a GP across enzyme fitness landscapes that span various distinct mutation regimes encountered in real-world engineering campaigns. Joint fine-tuning optimizes the PLM and GP parameters together in an uncertainty-calibrated manner, providing an adaptive representation that utilizes the information from previously acquired points in addition to the existing knowledge from pretraining. Across seven combinatorial enzyme landscapes, this approach yields a median relative improvement in top-5% coverage of 45% over one-hot encoding and 120% over mean-pooled static ESM-C embeddings. We further explore several new pooling strategies beyond standard mean pooling within the joint fine-tuning framework and show that mutation-site pooling, which localizes the representation to mutated residues, is the most consistent performer across all landscapes, outperforming both established baselines and alternative pooling schemes. Finally, we show that the finetuned approach makes more effective use of training-split information, yielding better coverage across test-split BO rounds. These results suggest that adapting the representation during a campaign, rather than fixing it in advance, is the better design choice for BO-guided enzyme engineering."
+    }
+  ],
+  "backlog": [
+    {
+      "title": "Deep Learning-Initiated Closed-Loop Engineering of Brazzein for Enhanced Sweet-Taste Receptor Activation",
+      "url": "https://doi.org/10.1021/acs.jafc.6c11441",
+      "tags": [
+        "lab-in-loop",
+        "function-prediction"
+      ],
+      "gloss": "closed-loop brazzein engineering, 170 variants, 37-fold potency"
+    },
+    {
+      "title": "Confident but misplaced: a model-free ruler for post-translational modification placement by AI structure predictors",
+      "url": "https://doi.org/10.64898/2026.11.26.769521",
+      "tags": [
+        "structure-prediction"
+      ],
+      "gloss": "co-folding errors on PTM side-chain placement, pLDDT blind"
+    },
+    {
+      "title": "Single-sequence, structure-free allosteric residue prediction with protein language models",
+      "url": "https://doi.org/10.1016/j.cels.2026.101784",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "zero-shot allosteric residue prediction from PLM attention maps"
+    },
+    {
+      "title": "Conditional Dirichlet Flow Matching for exploring the sequence space of protein families",
+      "url": "https://doi.org/10.64898/2026.11.26.769518",
+      "tags": [
+        "design-models",
+        "function-prediction"
+      ],
+      "gloss": "Dirichlet flow-matching homologue generator, GFP and NDM-1 validation"
+    },
+    {
+      "title": "Cell-free identification of de novo designed minibinders as building blocks for targeted protein degraders",
+      "url": "https://doi.org/10.64898/2026.11.22.768393",
+      "tags": [
+        "design-models",
+        "data-generation"
+      ],
+      "gloss": "cell-free screen of designed minibinders, β-catenin degraders"
+    },
+    {
+      "title": "Deep generative protein design needs a lab partner",
+      "url": "https://doi.org/10.1016/j.sbi.2026.103440",
+      "tags": [
+        "lab-in-loop",
+        "design-models"
+      ],
+      "gloss": "Review: experiment-in-the-loop generative protein design"
+    },
+    {
+      "title": "S-PLM-TM enables fast and accurate sequence-based search for remote homologs",
+      "url": "https://doi.org/10.64898/2026.11.16.767046",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "Structure-aware PLM for fast remote homology search"
+    },
+    {
+      "title": "Design of mini-protein binders targeting CD46 to enhance complement-dependent cytotoxicity",
+      "url": "https://doi.org/10.1016/j.ijbiomac.2026.155397",
+      "tags": [
+        "design-models"
+      ],
+      "gloss": "diffusion-designed CD46 mini-binders, CDC validated"
+    },
+    {
+      "title": "SCOPE: Gaussian-regularized graph learning for enzyme catalytic residue prediction",
+      "url": "https://doi.org/10.64898/2026.11.20.768221",
+      "tags": [
+        "function-prediction"
+      ],
+      "gloss": "graph model catalytic residues, mutagenesis-validated across four enzymes"
+    },
+    {
+      "title": "Parameter-Efficient Multi-Modal Protein Representation Learning with CLASP",
+      "url": "https://doi.org/10.1093/bioinformatics/btag875",
+      "tags": [
+        "plm-llm",
+        "plm"
+      ],
+      "gloss": "tri-modal sequence-structure-text contrastive model, parameter-efficient"
+    },
+    {
+      "title": "Automated benchmarking with structured variant effect data",
+      "url": "https://doi.org/10.64898/2026.11.27.769673",
+      "tags": [
+        "data-generation",
+        "function-prediction"
+      ],
+      "gloss": "standardized VEP benchmark framework with containerized models"
+    },
+    {
+      "title": "Enzymado: Are Protein Language Models Getting Better at Enzyme Tasks?",
+      "url": "https://doi.org/10.64898/2026.11.26.769339",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "benchmark ranking 14 PLMs on enzyme tasks"
+    },
+    {
+      "title": "Beyond Hard Tokens: Predictive Memory for Multimodal Protein Generation",
+      "url": "https://arxiv.org/abs/2611.32347",
+      "tags": [
+        "design-models",
+        "plm"
+      ],
+      "gloss": "training-free predictive memory for sequence-structure co-generation"
+    },
+    {
+      "title": "PanPPI: ranking-trained protein embeddings for proteome-scale interaction screening",
+      "url": "https://doi.org/10.64898/2026.11.27.769337",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "ranking-trained embeddings, proteome-scale interaction screening"
+    },
+    {
+      "title": "Breadth over Depth: Predictor-Agnostic Consensus for Improved Antibody-Antigen Structure Prediction",
+      "url": "https://doi.org/10.64898/2026.11.17.767212",
+      "tags": [
+        "structure-prediction"
+      ],
+      "gloss": "predictor-agnostic consensus selection for antibody-antigen structures"
+    },
+    {
+      "title": "Predicted templates improve the prediction of antibody-antigen structures by AlphaFold 3 and Boltz-2",
+      "url": "https://doi.org/10.64898/2026.11.20.768078",
+      "tags": [
+        "structure-prediction"
+      ],
+      "gloss": "PIPER docking templates improve AF3 and Boltz-2 antibody docking"
+    },
+    {
+      "title": "A2Holo: Dual-Stream Flow Matching of 3D Structure and a Protein Language Model for Conformational Transition Prediction",
+      "url": "https://doi.org/10.64898/2026.11.20.768033",
+      "tags": [
+        "structure-prediction",
+        "design-models",
+        "plm"
+      ],
+      "gloss": "deterministic flow matching for apo-to-holo, PLM plus structure"
+    },
+    {
+      "title": "Evaluating the Generalizability of Machine-Learning-Guided Directed Evolution Across Protein Fitness Landscapes",
+      "url": "https://doi.org/10.64898/2026.11.24.769005",
+      "tags": [
+        "ml-design",
+        "data-generation"
+      ],
+      "gloss": "557k simulated MLDE campaigns, poor cross-landscape transfer"
+    },
+    {
+      "title": "Structure-guided discovery of zinc enzymes and prediction of acetophenone reduction activity",
+      "url": "https://doi.org/10.64898/2026.11.25.769289",
+      "tags": [
+        "function-prediction",
+        "structure-prediction"
+      ],
+      "gloss": "zinc enzyme mining, assays, small-sample activity prediction"
+    },
+    {
+      "title": "Structural Metrics from Predicted Protein-Ligand Complexes Enable OATP Inhibitor Classification",
+      "url": "https://doi.org/10.64898/2026.11.24.768978",
+      "tags": [
+        "structure-prediction",
+        "function-prediction"
+      ],
+      "gloss": "co-folding metrics classify OATP transporter inhibitors"
+    },
+    {
+      "title": "[Advances in ProteinMPNN-driven protein engineering]",
+      "url": "https://doi.org/10.13345/j.cjb.260251",
+      "tags": [
+        "design-models",
+        "ml-design"
+      ],
+      "gloss": "review of ProteinMPNN for industrial enzyme engineering"
+    },
+    {
+      "title": "Glucose-Methanol-Choline Oxidoreductases in Lignocellulosic Biomass Valorization: From Structure-Function Relationships to Engineered Biocatalysts",
+      "url": "https://doi.org/10.3390/molecules31224158",
+      "tags": [
+        "flavin-hydride",
+        "function-prediction"
+      ],
+      "gloss": "FAD-dependent GMC oxidoreductase review for biomass"
+    },
+    {
+      "title": "Generative reasoning emulating expert curation moves protein functional annotation beyond pattern matching at scale",
+      "url": "https://arxiv.org/abs/2611.35048",
+      "tags": [
+        "plm-llm",
+        "function-prediction"
+      ],
+      "gloss": "LLM reasoning annotation of 20M UniProt proteins, computational"
+    },
+    {
+      "title": "APEs: Agentic Prediction of Epitopes to Guide Antibody-Antigen Structure Prediction",
+      "url": "https://doi.org/10.64898/2026.11.23.768576",
+      "tags": [
+        "plm-llm",
+        "structure-prediction"
+      ],
+      "gloss": "agentic epitope prediction steering antibody-antigen docking"
+    },
+    {
+      "title": "Integrating hydrogen-exchange experiments with conformational ensembles",
+      "url": "https://doi.org/10.64898/2026.11.23.768707",
+      "tags": [
+        "structure-prediction",
+        "function-prediction"
+      ],
+      "gloss": "hydrogen-exchange restraints for conformational ensembles"
+    }
+  ]
+}
