@@ -210,3 +210,5 @@ label.btn { display: inline-flex; align-items: center; }
 body.notedrag .btab:not([aria-pressed="true"]):not(.add) { border-style: dashed; border-color: var(--accent); }
 .ntoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 30; padding: .55rem .9rem; border-radius: 999px;
   background: var(--text); color: var(--bg); font: 600 .8rem/1.2 var(--font-mono); box-shadow: 0 6px 20px rgb(0 0 0 / .2); }
+.md .math-block { overflow-x: auto; overflow-y: hidden; margin: .6rem 0; }
+.md .katex { font-size: 1.08em; }
