@@ -1,0 +1,389 @@
+{
+  "week": "2026-W50",
+  "range": "30 November 2026 – 7 December 2026",
+  "screened": 200,
+  "generated": "2026-12-07T16:30:35.434Z",
+  "model": "claude-haiku (via Claude Code)",
+  "picks": [
+    {
+      "title": "SsDesB Substrate-Bound Structures Guide Targeted N-Hydroxylation for Access to Downstream N-O Functionalized Products",
+      "authors": "Knapp, M, Lountos, GT, Giddings, LA",
+      "venue": "ACS Omega",
+      "date": "2026",
+      "url": "https://doi.org/10.1021/acsomega.6c10965",
+      "tags": [
+        "flavin-hydride"
+      ],
+      "label": "read",
+      "score": 0.9,
+      "summary": "First crystal structures of an FAD-dependent N-monooxygenase with substrates; structure-guided variants alter activity and scope.",
+      "abstract": "Ambiphilic N-O bonds in hydroxylamines are of great synthetic utility as they can be easily transformed into other functional groups, including N-heterocycles. While traditional syntheses of hydroxylamines use multiple steps or chemical catalysts, enzymes can selectively produce these versatile building blocks within a single step. The first committed step in the biosynthesis of hydroxamate iron-chelating molecules or siderophores involves the production of alkyl hydroxylamines. DesB from Streptomyces sviceus (SsDesB) is a flavin-dependent N-monooxygenase that produces N-hydroxycadaverine and accepts a wide range of substrates, making it a promising candidate for biocatalysis. Herein, we present the first X-ray crystal structures of an alkyl diamine N-monooxygenase in complex with FAD, NADP+, and its native or non-native substrates cadaverine and l-lysine to 1.84 &#xc5; and 2.01 &#xc5; resolutions, respectively. A structure-guided variant library probed the roles of active site residues using kinetic and biophysical techniques. D391A and Q61A variants exhibited no activity, and T62 was determined to be critical for efficient N-hydroxylation. Three tunnels were identified in SsDesB that transport molecular oxygen and substrate into the active site and orient the substrate for catalysis. L237Q, L237N, and T240A are variants of tunnel-lining residues that exhibited Michaelis-Menten kinetic behavior, unlike the substrate inhibition observed in wild-type SsDesB. In vivo assays in S. sviceus revealed the natural utility of the broad substrate scope of SsDesB, which was leveraged to generate six nonnatural desferrioxamines, including desferrioxamines M1, M2, K1, and Y1C, as observed by high-resolution tandem mass spectrometry. Finally, the crystal structure of SsDesB complexed with l-lysine and oxidized cofactors guided the generation of a triple variant that N-hydroxylates l-lysine at similar levels to cadaverine in addition to l-ornithine. These data demonstrate that alkyl diamine N-hydroxylases can be engineered into N-O biocatalysts to make diverse downstream N-O-functionalized products and reveal structural factors that dictate activity."
+    },
+    {
+      "title": "Structural basis for loss of covalent flavinylation in the H158Y variant of pyranose oxidase",
+      "authors": "Yashima, Y, …, Igarashi, K",
+      "venue": "FEBS Open Bio",
+      "date": "2026",
+      "url": "https://doi.org/10.1002/2211-5463.70373",
+      "tags": [
+        "flavin-hydride"
+      ],
+      "label": "read",
+      "score": 0.9,
+      "summary": "Crystal structure of the H158Y pyranose oxidase variant shows loss of covalent FAD linkage, explaining lower redox potential and turnover, with guidance for engineering flavinylation.",
+      "abstract": "Pyranose oxidase from Phanerochaete chrysosporium (PcPOx) is a flavoprotein that forms a covalent 8&#x3b1;-N3-histidyl-FAD linkage at His158. Here, we report the crystal structure of the PcPOx H158Y variant at 1.69&#x2009;&#xc5; resolution, together with its catalytic and redox properties. The variant retains FAD noncovalently within the same protein fold. Tyr158 adopts a rotamer conformation incompatible with covalent flavinylation, placing its phenolic O&#x3b7; atom 8.7&#x2009;&#xc5; away from the FAD C8&#x3b1; atom. Although this conformation is stabilized by a Tyr158-Lys79 hydrogen bond, the additional K79A substitution, which abolishes this hydrogen bond, does not restore covalent flavin attachment. The H158Y variant shows markedly reduced oxidase and dehydrogenase turnover rates (less than 13% of WT). Loss of the covalent linkage lowered the apparent two-electron midpoint potential from -66&#x2009;mV (WT) to -159&#x2009;mV (H158Y) and -164&#x2009;mV (K79A/H158Y) and changed the semiquinone formed upon reduction from the red anionic form (WT) to the blue neutral form (variants) at pH 7.0. These results provide a structural explanation for the failure of tyrosine substitution to support covalent flavinylation in PcPOx and offer insights for engineering alternative covalent flavin linkages in related enzymes."
+    },
+    {
+      "title": "LIG-PROSPECT: Sequence-Transferable Machine Learning Prediction of Flavin-Dependent Photoenzyme Spectral Properties",
+      "authors": "Jayee, B, Lee, S, Dong, SS",
+      "venue": "J Chem Theory Comput",
+      "date": "2026",
+      "url": "https://doi.org/10.1021/acs.jctc.6c01216",
+      "tags": [
+        "flavin-hydride",
+        "function-prediction"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "ML predicts absorption spectra of flavin-dependent Gluconobacter ene-reductase variants from cofactor-substrate structure descriptors, extrapolating to unseen variants.",
+      "abstract": "Predicting the optical properties of proteins is critical for the understanding and design of photoactive proteins. Red-shifting flavin-dependent photoenzymes' spectra beyond the usual blue range has become an attractive goal for potential industrial use of photoenzymes for chemical synthesis. However, making such predictions using quantum chemical methods can be computationally intractable, especially if the correct description of the photoexcitation requires multireference methods. We present a sequence-transferable machine learning framework, LIGand-based PROtein-agnostic SPECTral prediction (LIG-PROSPECT), to predict the absorption spectra of flavin-dependent photoenzyme variants in the presence of specific substrates. We make use of structural descriptors of cofactor-substrate ensembles as a proxy to represent the 3D conformational features of protein sequences to enable the classification of cyan-light and red-light-absorbing peaks for different conformations and the prediction of spectral features of the proteins using linear regression, offering resource-efficient alternatives to multireference quantum mechanical calculations for screening protein sequences for desired photophysical properties, validated with variants of a flavoprotein, Gluconobacter ene-reductase (GluER). With models trained using data from only two protein variants, our approach allowed us to make predictions for a protein variant that represents an extrapolation beyond the training set."
+    },
+    {
+      "title": "Computational Redesign of VEGF-A-Binding Miniproteins Enhances Their Stability and Inhibitory Potency",
+      "authors": "Useini, A., …, Künze, G.",
+      "venue": "bioRxiv",
+      "date": "1 Dec",
+      "url": "https://doi.org/10.64898/2026.11.29.770027",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.11.29.770027v1.full.pdf",
+      "tags": [
+        "design-models",
+        "function-prediction",
+        "structure-prediction"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "ProteinMPNN redesign with AF3 filtering yielded VEGF-A miniproteins with 5–9-fold better potency, higher melting temperatures, and confirmed crystal structures.",
+      "abstract": "Biologic inhibitors of vascular endothelial growth factor A (VEGF-A), including the monoclonal antibody bevacizumab, are established treatments for neovascular age-related macular degeneration. However, their large molecular size and production costs, together with the need for repeated intravitreal injections, motivate the development of compact, stable protein inhibitors to complement existing therapies. Here, we computationally redesigned the VEGF-A-binding miniprotein Z-1-2 to improve its thermal stability and inhibitory potency. Interface-focused and whole-scaffold sequence design using ProteinMPNN, followed by AlphaFold3-based structure prediction and filtering, guided two rounds of experimental characterization. Binding affinity, inhibitory potency, and thermal stability were assessed using surface plasmon resonance, cell-based VEGF inhibition assays, and circular dichroism spectroscopy, respectively. Analysis of first-generation variants identified Ile14, Asn28, and Trp32 as important determinants of VEGF recognition, guiding rational optimization of second-generation binders. The three most potent variants achieved IC50 values of 0.15-0.26 M compared with 1.33 M for Z-1-2, representing 5.1-8.9-fold improvements in inhibitory potency. Their melting temperatures were 10.2-17.1 {degrees}C higher than that of Z-1-2. Crystal structures of two redesigned miniproteins confirmed preservation of the parental VEGF-binding mode. Temperature-dependent SPR measurements revealed more favorable entropic contributions to binding, while molecular dynamics simulations showed reduced conformational flexibility of the unbound variants, consistent with increased conformational preorganization. Together, these findings demonstrate that iterative computational design and experimental optimization can enhance the potency and stability of compact VEGF-A inhibitors, supporting their further development as anti-angiogenic therapeutics."
+    },
+    {
+      "title": "Active learning enables evolutionary discovery and characterization of fungal transcriptional activators",
+      "authors": "Waldburger, L, …, Shih, PM",
+      "venue": "Genome Biol",
+      "date": "2026",
+      "url": "https://doi.org/10.1186/s13059-026-04269-7",
+      "tags": [
+        "lab-in-loop",
+        "data-generation",
+        "function-prediction"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Active learning guided sampling of 7.8 million fungal proteins, with 9,836 activation domains experimentally characterised, improving predictions for non-model species.",
+      "abstract": "Biological discovery and design are increasingly guided by predictive models trained on data from high-throughput technologies rather than costly experiments. However, existing datasets are often biased by overrepresentation of model organisms, causing models to fail in evolutionary studies of non-model species. We focus on transcriptional activators, which contain activation domains (ADs) that promote gene expression. ADs are intrinsically disordered and poorly conserved, limiting their study using comparative genomics. We present a hybrid framework that leverages high-throughput molecular assays and active learning to quantify biological properties across evolutionary space. We develop ADhunter, a high-capacity regression model that outperforms state-of-the-art algorithms in identifying transcriptional activators and quantifying their strength. We use model-based uncertainty to guide evolutionary sampling across 7,842,516 proteins from 2,400 fungal genomes. We functionally characterize 9,836 ADs from 1,071 fungal genomes, providing a 15.5-fold expansion in genome representation compared with existing datasets. Comprehensive sampling improves model generalizability and provides the first functional annotation for 3,416 proteins in non-model fungi. Interpretability analysis of ADhunter aligns with biophysical models and reveals novel, underrepresented protein codes. These results highlight the importance of sampling from non-model organisms to build evolutionarily robust functional genomics models. Our framework provides a general strategy for building predictive models that better capture the diversity of natural sequence-to-function relationships."
+    },
+    {
+      "title": "Data scaling consistently improves zero-shot prediction of antibody variant effects",
+      "authors": "Noble, D., …, Murakowska, N.",
+      "venue": "bioRxiv",
+      "date": "4 Dec",
+      "url": "https://doi.org/10.64898/2026.12.01.770605",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.12.01.770605v1.full.pdf",
+      "tags": [
+        "data-generation",
+        "function-prediction"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "AlphaSeq measures 107k single-substitution affinity effects across 111 antibody systems, releases data, and shows log-linear scaling of a regressor.",
+      "abstract": "Generative models can design antibodies de novo, but initial designs typically bind weakly and require downstream optimization to produce drug-like molecules with high affinity. Predicting how substitutions change affinity for a given antibody-antigen system would enable this refinement in silico with a single round of validation. Here we use AlphaSeq to measure local affinity landscapes for 111 scFv-antigen complexes spanning 67 antigens, quantifying 107,675 single-amino-acid variant affinities and finding that each parental antibody tested is a single substitution away from a binder at least 2-fold stronger. We use these data to benchmark a panel of unsupervised models and to train affinity regressors evaluated on unrelated systems held out from training. LASSI, a lightweight regressor trained on these data, outperforms all unsupervised methods, and its performance scales log-linearly with the number of training systems, at approximately 0.02 Spearman rho; per doubling. Measuring local affinity landscapes at scale is therefore a direct route to better zero-shot models, and a step toward in silico refinement of de novo designed antibodies. We release ten of these landscapes as an open dataset for the community at https://huggingface.co/datasets/aalphabio/local-affinity-landscapes."
+    },
+    {
+      "title": "Family-Specific Protein Language Model Fine-Tuning Enables the Generation of Functional PET-Degrading Enzymes",
+      "authors": "Kolcak, O. F., …, Kocyigit, M. T.",
+      "venue": "bioRxiv",
+      "date": "3 Dec",
+      "url": "https://doi.org/10.64898/2026.12.01.769756",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.12.01.769756v1.full.pdf",
+      "tags": [
+        "design-models",
+        "plm"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "Fine-tuned ProGen2 on PETase-family sequences; one generated enzyme hydrolyzes PET, near IsPETase activity.",
+      "abstract": "The discovery and engineering of polyethylene terephthalate (PET)-degrading enzymes are constrained by the limited diversity of experimentally characterized PET hydrolases and the vast protein sequence space available for exploration. Here, we present a family-specific protein language model (PLM) framework for generating novel PET hydrolase sequences. We curate a dataset of 47,387 putative PETase-family sequences through profile hidden Markov model searches against CureCraft Atlas v1 and use these sequences to fine-tune the 151-million-parameter ProGen2-small model. A multi-stage computational filtering strategy prioritizes generated candidates for experimental characterization. Experimental characterization identifies a sequence-distinct, computationally generated enzyme capable of hydrolyzing polymeric PET, with activity comparable to wild-type IsPETase under the tested conditions, although lower than that of established engineered PET hydrolases. These findings demonstrate the potential of family-specific generative modeling to produce functional PET-degrading enzymes beyond naturally occurring sequences. Our framework thus offers a complementary strategy for exploring PET hydrolase sequence diversity, with PETase B8 providing an experimentally validated starting point for further enzyme engineering and optimization."
+    },
+    {
+      "title": "ML-guided Directed Evolution for Multi-objective Biosensor Design",
+      "authors": "Palutla, A., …, Tebo, A. G.",
+      "venue": "bioRxiv",
+      "date": "30 Nov",
+      "url": "https://doi.org/10.64898/2026.11.26.768717",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.11.26.768717v1.full.pdf",
+      "tags": [
+        "lab-in-loop",
+        "function-prediction",
+        "data-generation"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "ML-guided multi-objective evolution of GCaMP biosensors; 38 designed variants validated, three competitive with jGCaMP8s.",
+      "abstract": "Engineering fluorescent protein biosensors to optimally report on physiological dynamics requires balancing multiple competing objectives such as sensitivity and kinetics. Machine learning methods, in combination with multi-objective optimization, offer a way to accelerate this process while navigating tradeoffs, but have not yet been applied to fluorescent biosensor engineering. In this work, we screened a library of randomly-mutated GCaMP variants in cultured neurons and used the resulting dataset to benchmark sequence-to-function models. The best model architecture was then used to guide iterative in silico directed evolution selecting for sequences that expand the sensitivity-kinetics tradeoff curve. A set of 38 designed sequences was experimentally validated, demonstrating measured sensitivity and kinetics that strongly correlate with model predictions. The designed variants are 4.5x more likely to extend the measured tradeoff curve than a baseline of randomly-mutated variants derived from fitness-matched parents. We highlight three designed variants that are competitive with jGCaMP8s at every stimulus level - one with a larger amplitude response, one with faster decay kinetics, and one with intermediate sensitivity and kinetics. These results demonstrate that multi-objective optimization methods paired with sequence-to-function models can be used to efficiently produce competitive biosensors with diverse functional properties."
+    },
+    {
+      "title": "A general framework for modelling realistic protein evolution in time",
+      "authors": "Koehl, A, …, Song, YS",
+      "venue": "Nature",
+      "date": "2026",
+      "url": "https://doi.org/10.1038/s41586-026-11370-1",
+      "tags": [
+        "design-models",
+        "plm"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "Deep model simulates realistic protein evolution with indels; simulated carbonic anhydrase variants retain activity experimentally.",
+      "abstract": "Models of protein evolution are foundational to biology, underpinning essential techniques such as phylogenetic tree inference1-3, ancestral sequence reconstruction4, multiple sequence alignment5, variant effect prediction6 and protein design7. Historically, for computational tractability, these models have relied on the simplifying-but biologically unrealistic-assumption that sites in a given protein evolve independently of each other. A crucial test of any evolutionary model is its ability to simulate realistic evolutionary trajectories, but the independent-sites assumption leads to simulations that poorly reflect the complexity of natural protein evolution. Here we introduce PEINT (protein evolution in time)-a flexible and generalizable deep learning framework for modelling how the entire protein sequence evolves over time while incorporating complex interactions between sites. This framework enables learning realistic patterns of constrained evolutionary transitions directly from millions of protein sequences spanning diverse fold families. Furthermore, unlike classical models that require pre-aligned sequences, PEINT learns indel dynamics directly from raw, unaligned sequences, thereby eliminating potential biases from alignment errors that can lead to incorrect inference of evolutionary patterns. By capturing higher-order epistatic interactions and modelling insertion-deletion processes that classical models typically ignore, PEINT accurately reproduces key signatures of natural evolution, including conservation patterns and family-specific dynamics. When simulating evolution along phylogenetic trees, PEINT generates sequences that preserve protein function, which we validate through experimental characterization of simulated carbonic anhydrase variants that retain enzymatic activity. PEINT thus enables realistic simulation of protein evolution that explores new sequence space while respecting structural and functional constraints. This evolution-informed generative modelling framework offers a powerful new tool for advancing both phylogenetic inference and protein engineering."
+    },
+    {
+      "title": "Sparse Autoencoder Features Causally Influence Active-Site Token Predictions",
+      "authors": "Amartya Hatua, Ashley Nicole Babjac, Adrienne Hoarfrost",
+      "venue": "arXiv",
+      "date": "4 Dec",
+      "url": "https://arxiv.org/abs/2612.07896",
+      "pdf": "https://arxiv.org/pdf/2612.07896",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "Sparse autoencoder features in ESM-2 localize to active sites, and ablating them selectively degrades active-site predictions.",
+      "abstract": "Protein language models (PLMs) encode rich functional information, yet how this information is organized internally and whether specific features causally drive predictions remain unclear. We study enzyme-function representations in ESM-2 using layer-wise probing, sparse autoencoders (SAEs), and causal intervention. Functional information peaks at an intermediate layer rather than the final layer, suggesting that layer selection matters for downstream function prediction. A TopK SAE trained on this layer recovers EC-specific features that strongly localize to annotated active sites, with active-site residues ranking in the top 5\\% of feature activations in 97.1\\% of cases. Ablating these features selectively degrades active-site predictions, whereas matched random controls show no comparable effect. These results identify both where functional information is most accessible in ESM-2 and which sparse features are causally involved in its predictions."
+    }
+  ],
+  "backlog": [
+    {
+      "title": "A Critical Single-Point Mutation Enhancing the Catalytic Performance of Flavin-Dependent Halogenase RebH for Chlorination of Aminoquinolines",
+      "url": "https://doi.org/10.1021/acssynbio.6c00639",
+      "tags": [
+        "flavin-hydride",
+        "function-prediction"
+      ],
+      "gloss": "RebH S110P flavin halogenase engineering, improved activity"
+    },
+    {
+      "title": "Prospective Execution of a Generative Peptide Design Workflow at the Keap1-Nrf2 Interface",
+      "url": "https://doi.org/10.1021/acs.jcim.6c03049",
+      "tags": [
+        "design-models",
+        "structure-prediction"
+      ],
+      "gloss": "prospective peptide design at Keap1-Nrf2, 45 assayed"
+    },
+    {
+      "title": "Accelerating Iterative Data-Driven Hotspot Protein Engineering Using Annealed Oligos and Cell-Free Expression",
+      "url": "https://doi.org/10.1021/acssynbio.6c00446",
+      "tags": [
+        "lab-in-loop",
+        "data-generation"
+      ],
+      "gloss": "oligo-based cell-free hotspot screening, iterative model-guided gains"
+    },
+    {
+      "title": "Accelerating open-source biomolecular models with Claude",
+      "url": "https://doi.org/10.64898/2026.11.29.770035",
+      "tags": [
+        "plm-llm",
+        "structure-prediction",
+        "design-models"
+      ],
+      "gloss": "Claude-optimized inference for 30+ biomolecular models, binders"
+    },
+    {
+      "title": "Force Field Steering for Ligand Geometry in Diffusion-Based Structure Prediction",
+      "url": "https://doi.org/10.64898/2026.11.26.769546",
+      "tags": [
+        "structure-prediction"
+      ],
+      "gloss": "Force-field steering for ligand geometry in co-folding models"
+    },
+    {
+      "title": "Cell-free identification of de novo designed minibinders as building blocks for targeted protein degraders",
+      "url": "https://doi.org/10.64898/2026.11.22.768393",
+      "tags": [
+        "design-models",
+        "data-generation"
+      ],
+      "gloss": "cell-free screen of designed minibinders for degraders"
+    },
+    {
+      "title": "AbGround:Independent benchmarking of AI-designed VHH antibodies reveals a reproducibility gap",
+      "url": "https://doi.org/10.64898/2026.11.30.770269",
+      "tags": [
+        "design-models",
+        "data-generation"
+      ],
+      "gloss": "independent benchmark exposes AI-designed VHH reproducibility gap"
+    },
+    {
+      "title": "Permuted Evolutionary Tuning Improves Protein Language Modeling for Variant Effect Prediction",
+      "url": "https://arxiv.org/abs/2612.04304",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "permuted denoising tuning of ProtT5 for indels"
+    },
+    {
+      "title": "IDPForge: deep learning of proteins with global and local regions of disorder",
+      "url": "https://doi.org/10.1038/s41467-026-79191-4",
+      "tags": [
+        "structure-prediction",
+        "design-models"
+      ],
+      "gloss": "language-diffusion ensembles for disordered proteins, NMR/SAXS agreement"
+    },
+    {
+      "title": "NeuroBind: De novo design of protein binders against arbitrary targets with programmable properties",
+      "url": "https://doi.org/10.64898/2026.11.30.769921",
+      "tags": [
+        "design-models",
+        "function-prediction"
+      ],
+      "gloss": "multimodal binder design, mostly predicted metrics"
+    },
+    {
+      "title": "Parameter-Efficient Multi-Modal Protein Representation Learning with CLASP",
+      "url": "https://doi.org/10.1093/bioinformatics/btag875",
+      "tags": [
+        "plm-llm",
+        "plm"
+      ],
+      "gloss": "tri-modal sequence-structure-text protein embeddings, parameter-efficient"
+    },
+    {
+      "title": "Contrastive Dual Encoders Enable Ultrafast Proteome-Wide Antigen Presentation Prediction across Population-Scale HLA Diversity",
+      "url": "https://doi.org/10.64898/2026.11.29.770000",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "ESM-2 contrastive HLA presentation model, T cell validation"
+    },
+    {
+      "title": "Distorted Phosphate Groups in Boltz-2 Predictions: A Benchmark of Four Co-Folding Models on Kinase-Rich Phosphoprotein Crystal Structures",
+      "url": "https://doi.org/10.64898/2026.11.30.770179",
+      "tags": [
+        "structure-prediction"
+      ],
+      "gloss": "Boltz-2 phosphate geometry distortion benchmark, co-folding"
+    },
+    {
+      "title": "Zero-burial background calibration improves zero-shot protein stability prediction across modeling paradigms",
+      "url": "https://doi.org/10.64898/2026.12.01.770148",
+      "tags": [
+        "function-prediction",
+        "plm"
+      ],
+      "gloss": "zero-shot stability background correction, proteolysis benchmarks"
+    },
+    {
+      "title": "Regenerable scientific software: an AI agent builds and validates a macromolecular crystallography suite",
+      "url": "https://doi.org/10.64898/2026.11.24.768798",
+      "tags": [
+        "plm-llm",
+        "structure-prediction"
+      ],
+      "gloss": "LLM-agent-built crystallography suite, validated on PDB data"
+    },
+    {
+      "title": "Generalizable biosensor design using multidrug regulators as versatile scaffolds",
+      "url": "https://doi.org/10.64898/2026.11.30.770293",
+      "tags": [
+        "data-generation",
+        "lab-in-loop"
+      ],
+      "gloss": "multidrug regulator biosensors, 3000-drug response dataset"
+    },
+    {
+      "title": "Representation Over Architecture: Frozen ESM-2 Embeddings Versus Encoder Design for Protein Secondary Structure Prediction on CB513",
+      "url": "https://doi.org/10.1007/s10930-026-10363-3",
+      "tags": [
+        "plm",
+        "structure-prediction"
+      ],
+      "gloss": "frozen ESM-2 embeddings beat encoder design, Q3"
+    },
+    {
+      "title": "EbX: Explanation-Guided Acquisition for Active Learning under Expensive Oracles",
+      "url": "https://arxiv.org/abs/2612.03643",
+      "tags": [
+        "lab-in-loop",
+        "ml-design"
+      ],
+      "gloss": "Shapley-based active learning for protein sequence design"
+    },
+    {
+      "title": "Inference-time noise as a control axis for frozen diffusion models",
+      "url": "https://arxiv.org/abs/2612.01015",
+      "tags": [
+        "structure-prediction",
+        "design-models"
+      ],
+      "gloss": "inference noise steers Boltz-2 conformational ensembles"
+    },
+    {
+      "title": "CreatiPhage-Prot: Towards modular phage genome design with a fill-in-the-middle protein language model",
+      "url": "https://doi.org/10.64898/2026.11.29.769981",
+      "tags": [
+        "plm",
+        "design-models"
+      ],
+      "gloss": "fill-in-middle protein LM for phage gene design"
+    },
+    {
+      "title": "AlphaFold3 prediction of sweet protein binding to the human sweet taste receptor TAS1R2/TAS1R3",
+      "url": "https://doi.org/10.64898/2026.11.27.769765",
+      "tags": [
+        "structure-prediction"
+      ],
+      "gloss": "AF3 sweet protein–TAS1R2/R3 complexes, mixed consistency"
+    },
+    {
+      "title": "Zero-shot methionine removal enables protein expression in compact, tunable polycistronic circuits",
+      "url": "https://doi.org/10.64898/2026.12.01.767726",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "Zero-shot Met removal via PLMs, tunable mammalian circuits"
+    },
+    {
+      "title": "Breaking the Activity-Thermostability Trade-Off: Rational Engineering of Prenyltransferase AmbP1 for Dual-Performance Enhancement",
+      "url": "https://doi.org/10.1021/acs.jafc.6c13551",
+      "tags": [
+        "function-prediction",
+        "ml-design"
+      ],
+      "gloss": "Prenyltransferase AmbP1 engineered for stability and activity"
+    },
+    {
+      "title": "Deciphering Antigen-Antibody Interactions via Geometric Graph Representations and Transfer Learning",
+      "url": "https://doi.org/10.1021/acs.jcim.6c02176",
+      "tags": [
+        "function-prediction",
+        "plm"
+      ],
+      "gloss": "geometric graph PLM for antigen-antibody epitope and affinity"
+    },
+    {
+      "title": "Chiral-Phase Liquid Chromatography-Mass Spectrometry Guided Engineering of Nonheme Iron Enzymes for Enantioselective Intermolecular Benzylic C(sp3)&#x2500;H Azidation",
+      "url": "https://doi.org/10.1002/anie.7315722",
+      "tags": [
+        "data-generation"
+      ],
+      "gloss": "chiral LC-MS guided evolution of nonheme iron azidase"
+    }
+  ]
+}
