@@ -51,26 +51,15 @@ import "../styles/notes.css";
   <dialog id="editor" class="neditor" aria-label="Edit note">
     <form method="dialog">
       <div class="nedhead">
-        <input id="ed-title" class="ntitle" placeholder="Title" autocomplete="off" />
+        <textarea id="ed-title" class="ntitle" placeholder="Title" rows="1" autocomplete="off" aria-label="Title"></textarea>
         <button class="btn ghost" id="ed-window" type="button" title="Open this note in its own tab (⌘/Ctrl-click a note does the same)">↗ New tab</button>
       </div>
-      <div class="nrow">
-        <div class="seg" role="group" aria-label="Editor mode">
-          <button type="button" data-mode="write">Write</button>
-          <button type="button" data-mode="split" class="wide-only">Split</button>
-          <button type="button" data-mode="preview">Preview</button>
-        </div>
-        <span class="nspacer"></span>
-        <label class="btn ghost" title="Insert an image at the cursor"><input id="ed-file" type="file" accept="image/*" multiple hidden />+ Image</label>
-      </div>
-      <div class="nmd" id="ed-md" data-mode="write">
-        <textarea id="ed-text" spellcheck="true" placeholder="Markdown: # Heading, **bold**, *italic*, - list, - [ ] todo, [link](https://…), `code`, $math$, $$display math$$. Paste or drop images here."></textarea>
-        <div class="nprev md" id="ed-prev"></div>
-      </div>
-      <div class="nrow"><span class="mono muted">Colour</span><div class="nswatches" id="ed-colors"></div></div>
+      <div class="nsheet" id="ed-text"></div>
+      <div class="nrow"><span class="muted nlabel">Colour</span><div class="nswatches" id="ed-colors"></div></div>
       <div class="nfoot">
         <select id="ed-group" aria-label="Group"></select>
         <select id="ed-board" aria-label="Board"></select>
+        <label class="btn ghost" title="Insert an image at the cursor (or paste / drop one)"><input id="ed-file" type="file" accept="image/*" multiple hidden />+ Image</label>
         <button class="btn danger" id="ed-delete" type="button">Delete</button>
         <button class="btn primary" value="done">Done</button>
       </div>

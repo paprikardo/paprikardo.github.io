@@ -30,7 +30,7 @@
 /* ---------- legend ---------- */
 .life-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1rem; margin: .4rem 0 0; font-size: .82rem; }
 .life-legend > span { display: inline-flex; align-items: center; gap: .4rem; }
-.life-legend small { color: var(--muted); font-family: var(--font-mono); font-size: .72rem; }
+.life-legend small { color: var(--muted); font-family: var(--font-body); font-size: .72rem; }
 .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .sw-child { background: var(--phase-child); } .sw-youth { background: var(--phase-youth); }
 .sw-adult { background: var(--phase-adult); } .sw-retired { background: var(--phase-retired); }
