@@ -93,11 +93,14 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
   const hover = (g: GroupNode | null | undefined) => { for (const x of groups()) els.get(x.id)?.classList.toggle("hot", x === g); };
 
   // ---------- paragraphs ----------
-  const place = (el: HTMLElement, n: CanvasNode) => { el.style.left = n.x + "px"; el.style.top = n.y + "px"; el.style.width = n.width + "px"; };
+  const place = (el: HTMLElement, n: CanvasNode) => {
+    el.style.left = n.x + "px"; el.style.top = n.y + "px"; el.style.width = n.width + "px";
+    el.style.minHeight = n.type === "text" && n.minHeight ? n.minHeight + "px" : "";
+  };
   function makePara(n: TextNode) {
     const el = document.createElement("div");
     el.className = "tc-para"; el.dataset.id = n.id;
-    el.innerHTML = `<div class="tc-bar"><button class="tc-grip" type="button" aria-label="Move paragraph" title="Drag to move (hold ⌥ to take it out of its chapter)">⠿</button><button class="tc-del" type="button" aria-label="Delete paragraph" title="Delete paragraph">×</button></div><div class="tc-text"></div><div class="tc-port" title="Drag to another paragraph to draw an arrow"></div><div class="tc-rz" title="Drag to change the width"></div>`;
+    el.innerHTML = `<div class="tc-bar"><button class="tc-grip" type="button" aria-label="Move paragraph" title="Drag to move (hold ⌥ to take it out of its chapter)">⠿</button><button class="tc-del" type="button" aria-label="Delete paragraph" title="Delete paragraph">×</button></div><div class="tc-text"></div><div class="tc-port" title="Drag to another paragraph to draw an arrow"></div><div class="tc-rz tc-rz-e" data-rz="e" title="Drag to change the width"></div><div class="tc-rz tc-rz-s" data-rz="s" title="Drag to change the height (double-click: fit the text)"></div><div class="tc-rz tc-rz-se" data-rz="se" title="Drag to resize (double-click: fit the text)"></div>`;
     place(el, n);
     pl.append(el); els.set(n.id, el);
     const ed = liveEditor(el.querySelector(".tc-text") as HTMLElement, {
@@ -119,11 +122,24 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
     });
     (el.querySelector(".tc-del") as HTMLElement).addEventListener("click", () => removeNode(n.id));
     (el.querySelector(".tc-port") as HTMLElement).addEventListener("pointerdown", (e) => connect(e, n.id));
-    (el.querySelector(".tc-rz") as HTMLElement).addEventListener("pointerdown", (e) => {
-      const m = node(n.id); if (!m) return;
-      const w0 = m.width;
-      drag(e, (dx) => { m.width = Math.round(clamp(w0 + dx, 220, 1000)); el.style.width = m.width + "px"; drawEdges(); }, changed);
-    });
+    // Resize: the right edge sets the width, the bottom edge a minimum height (the text can always make it taller).
+    for (const h of el.querySelectorAll<HTMLElement>(".tc-rz")) {
+      const dir = h.dataset.rz!;
+      h.addEventListener("pointerdown", (e) => {
+        const m = node(n.id) as TextNode | undefined; if (!m) return;
+        const w0 = m.width, h0 = el.offsetHeight;
+        drag(e, (dx, dy) => {
+          if (dir !== "s") m.width = Math.round(clamp(w0 + dx, 200, 1600));
+          if (dir !== "e") m.minHeight = Math.round(Math.max(60, h0 + dy));
+          place(el, m); drawEdges();
+        }, changed);
+      });
+      if (dir !== "e") h.addEventListener("dblclick", (e) => {
+        e.stopPropagation();
+        const m = node(n.id) as TextNode | undefined;
+        if (m?.minHeight) { delete m.minHeight; place(el, m); changed(); }
+      });
+    }
     el.addEventListener("focusout", () => setTimeout(() => { // drop paragraphs left empty
       const m = node(n.id);
       if (m?.type === "text" && !el.contains(document.activeElement) && !m.text.trim() && !data.edges.some((x) => x.fromNode === m.id || x.toNode === m.id)) removeNode(m.id);
