@@ -4,10 +4,11 @@
 import { github, compress, extOf, Conflict, AuthError, type Backend } from "./storage";
 import { emptyBoard, normalize, merge, uid, placeFree, nextColor, GROUP_COLORS, MAIN, type Board, type Note } from "./model";
 import { createGraph, NODE_W } from "./graph";
-import { renderMarkdown, imagesIn, plain } from "./md";
+import { imagesIn, plain } from "./md";
+import { liveEditor, type LiveEditor } from "./live";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const AUTH = "notes-auth", DRAFT = "notes-draft", VIEW = "notes-view", MODE = "notes-editor-mode", CURRENT = "notes-board";
+const AUTH = "notes-auth", DRAFT = "notes-draft", VIEW = "notes-view", CURRENT = "notes-board";
 const store = {
   get(k: string) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } },
   set(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -385,46 +386,35 @@ $("new-note").addEventListener("click", () => openEditor(newNote().id));
 
 // ---------- editor ----------
 const ed = $("editor") as HTMLDialogElement;
-const edTitle = $("ed-title") as HTMLInputElement, edText = $("ed-text") as HTMLTextAreaElement;
-const edGroup = $("ed-group") as HTMLSelectElement, edBoard = $("ed-board") as HTMLSelectElement, mdBox = $("ed-md"), prev = $("ed-prev");
+const edTitle = $("ed-title") as HTMLTextAreaElement, edHost = $("ed-text");
+const edGroup = $("ed-group") as HTMLSelectElement, edBoard = $("ed-board") as HTMLSelectElement;
 let curId: string | null = null;
+let editor: LiveEditor | null = null;
 const cur = () => (curId ? board.notes.find((n) => n.id === curId) : undefined);
 const touch = (n: Note) => { n.updated = new Date().toISOString(); changed(); };
-
-type Mode = "write" | "split" | "preview";
-const wide = () => matchMedia("(min-width: 900px)").matches;
-function setMode(m: Mode, remember = true) {
-  if (m === "split" && !wide()) m = "write";
-  mdBox.dataset.mode = m;
-  ed.classList.toggle("splitting", m === "split");
-  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === m));
-  if (remember) store.set(MODE, m);
-  renderPreview(true);
-}
-for (const b of document.querySelectorAll<HTMLButtonElement>("[data-mode]")) b.addEventListener("click", () => setMode(b.dataset.mode as Mode));
-
-let pt = 0;
-function renderPreview(now = false) {
-  clearTimeout(pt);
-  const run = () => { if (mdBox.dataset.mode !== "write") renderMarkdown(prev, edText.value, imageUrl); };
-  if (now) run(); else pt = window.setTimeout(run, 150);
-}
-prev.addEventListener("click", (e) => {
-  const img = (e.target as Element).closest("img");
-  if (img?.src) window.open(img.src, "_blank");
-});
 
 function openEditor(id: string) {
   const n = board.notes.find((x) => x.id === id); if (!n) return;
   curId = id;
-  edTitle.value = n.title; edText.value = n.text;
+  edTitle.value = n.title;
+  requestAnimationFrame(fitTitle);
+  // A fresh editor per note, so undo never reaches into another note.
+  editor?.view.destroy();
+  editor = liveEditor(edHost, {
+    imageUrl,
+    placeholder: "Write here. Markdown works: # heading, **bold**, - list, - [ ] todo, $math$. Paste or drop images.",
+    onChange: (text) => { const m = cur(); if (m) { m.text = text; touch(m); } },
+  });
+  editor.set(n.text);
   fillGroups(); fillBoards();
   swatches($("ed-colors"), n.color, true, (c) => { const m = cur(); if (m) { m.color = c; touch(m); } });
-  const saved = store.get(MODE) as Mode | null;
-  setMode(saved ?? (single && wide() ? "split" : "write"), false);
   if (single) { ed.show(); document.title = `${n.title || "Untitled"} · Notes`; } else ed.showModal();
-  (n.title ? edText : edTitle).focus();
+  if (!n.title) edTitle.focus();
+  else { editor.view.dispatch({ selection: { anchor: n.text.length } }); editor.focus(); } // at the end: carry on writing
 }
+
+/** The title wraps onto more lines instead of scrolling sideways. */
+function fitTitle() { edTitle.style.height = "auto"; edTitle.style.height = `${edTitle.scrollHeight}px`; }
 
 /** Show changes that arrived from elsewhere in the open editor. */
 function syncEditor() {
@@ -432,14 +422,14 @@ function syncEditor() {
   const n = cur();
   if (!n) { curId = null; if (ed.open) ed.close(); return; }
   const dirty = rev !== savedRev;
-  const put = (el: HTMLInputElement | HTMLTextAreaElement, v: string) => {
+  const put = (el: HTMLTextAreaElement, v: string) => {
     if (el.value === v || (dirty && document.activeElement === el)) return;
     const s = el.selectionStart, e = el.selectionEnd;
     el.value = v;
     if (document.activeElement === el && s !== null && e !== null) el.setSelectionRange(Math.min(s, v.length), Math.min(e, v.length));
   };
-  put(edTitle, n.title);
-  if (edText.value !== n.text) { put(edText, n.text); renderPreview(); }
+  put(edTitle, n.title); fitTitle();
+  if (editor && editor.text() !== n.text && !(dirty && editor.view.hasFocus)) editor.set(n.text);
   fillGroups(); fillBoards();
 }
 
@@ -456,19 +446,13 @@ function fillBoards() {
 }
 edBoard.addEventListener("change", () => { if (curId) moveNote(curId, edBoard.value); });
 
-edTitle.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); edText.focus(); } });
+edTitle.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && editor) { e.preventDefault(); editor.view.dispatch({ selection: { anchor: 0 } }); editor.focus(); }
+});
 edTitle.addEventListener("input", () => {
   const n = cur(); if (!n) return;
-  n.title = edTitle.value; touch(n);
+  n.title = edTitle.value.replace(/\n/g, " "); touch(n); fitTitle();
   if (single) document.title = `${n.title || "Untitled"} · Notes`;
-});
-edText.addEventListener("input", () => { const n = cur(); if (n) { n.text = edText.value; touch(n); renderPreview(); } });
-edText.addEventListener("keydown", (e) => {
-  if (e.key === "Tab" && !e.shiftKey && !e.metaKey && !e.ctrlKey) { // indent instead of leaving the field
-    e.preventDefault();
-    edText.setRangeText("  ", edText.selectionStart, edText.selectionEnd, "end");
-    edText.dispatchEvent(new Event("input"));
-  }
 });
 edGroup.addEventListener("change", () => {
   const n = cur(); if (!n) return;
@@ -498,10 +482,12 @@ $("ed-delete").addEventListener("click", () => {
   removeNote(n.id); curId = null; ed.close();
 });
 ed.addEventListener("close", () => {
+  if (ed.open) return; // the close event arrives late: another note is already open again
   // Drop notes that were opened and left empty.
   const n = cur();
   if (n && !n.title.trim() && !n.text.trim() && !uploads) removeNote(n.id);
   curId = null;
+  editor?.view.destroy(); editor = null;
   if (single) leave(); else render();
 });
 ed.addEventListener("click", (e) => { if (e.target === ed && !single) ed.close(); });
@@ -518,15 +504,9 @@ $("back").addEventListener("click", (e) => { e.preventDefault(); if (ed.open) ed
 // ---------- images: paste, drop or pick → uploaded, inserted as markdown ----------
 function insertRef(noteId: string, ref: string) {
   const n = board.notes.find((x) => x.id === noteId); if (!n) return;
-  if (curId === noteId) {
-    const s = edText.selectionStart ?? edText.value.length, e = edText.selectionEnd ?? s;
-    const before = edText.value.slice(0, s), after = edText.value.slice(e);
-    const pre = before && !before.endsWith("\n") ? "\n" : "", post = after.startsWith("\n") ? "" : "\n";
-    edText.value = before + pre + ref + post + after;
-    const pos = (before + pre + ref + post).length;
-    edText.setSelectionRange(pos, pos);
-    n.text = edText.value;
-    renderPreview();
+  if (curId === noteId && editor) {
+    editor.insertBlock(ref); // the editor reports the new text through onChange
+    return;
   } else n.text = (n.text.trimEnd() ? `${n.text.trimEnd()}\n\n` : "") + ref;
   touch(n);
 }
@@ -550,7 +530,7 @@ async function addImages(noteId: string, files: File[]) {
       const n = board.notes.find((x) => x.id === noteId);
       if (n && path) {
         n.text = n.text.replace(`![](${path})`, "");
-        if (curId === noteId) { edText.value = n.text; renderPreview(); }
+        if (curId === noteId) editor?.set(n.text);
         touch(n);
       }
     } finally {

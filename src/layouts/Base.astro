@@ -1,5 +1,6 @@
 ---
 // Page shell used by every page: <head>, nav, content slot, profile banner.
+import "@fontsource-variable/inter"; // self-hosted: no requests to Google
 import "../styles/theme.css";
 import ProfileBanner from "../components/ProfileBanner.astro";
 import { profile } from "../data/profile";
@@ -23,9 +24,6 @@ const nav = [
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" />
     <script is:inline>
       try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
     </script>
