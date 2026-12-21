@@ -1,0 +1,387 @@
+{
+  "week": "2026-W52",
+  "range": "14 December 2026 – 21 December 2026",
+  "screened": 200,
+  "generated": "2026-12-21T12:28:43.958Z",
+  "model": "claude-haiku (via Claude Code)",
+  "picks": [
+    {
+      "title": "Effective enzyme engineering through modeling kinetic parameter changes upon mutations with geometric deep learning",
+      "authors": "Yuan, Q, …, Yang, Y",
+      "venue": "Nat Commun",
+      "date": "2026",
+      "url": "https://doi.org/10.1038/s41467-026-79287-x",
+      "tags": [
+        "function-prediction",
+        "ml-design"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Geometric GNN predicts kinetic changes from mutations, trained on a new paired dataset; engineered methyltransferase gained 7-fold activity.",
+      "abstract": "Quantifying enzyme kinetic parameter changes upon mutations is essential for accelerating enzyme evolution. Current methods focus on predicting absolute values of kinetic parameters (turnover numbers kcat and Michaelis constants Km), yet they fail to accurately capture mutation effects. To our knowledge, no method directly models mutation effects (&#x394;kcat and &#x394;Km) due to the scarcity of such training data. Moreover, these methods haven't fully exploited protein structural geometry. Here, we establish a high-quality enzyme mutation effect dataset by pairing wild-type and mutant kinetic parameters measured under identical experimental conditions via a semi-automatic procedure combining language model-assisted parsing and manual verification. Leveraging this dataset, we develop DeltaCata, a Siamese geometric graph neural network to directly predict the changes in kinetic parameters induced by residue substitutions. DeltaCata demonstrates substantial performance improvements over existing methods, especially for enzymes unseen in the training sets. Its utility is further validated through in silico beneficial mutation screening experiments using deep mutational scanning datasets. Finally, we apply DeltaCata to engineer the methyltransferase sGmOMT2, achieving up to a 7.0-fold improvement in catalytic efficiency for in vitro icaritin synthesis. These results suggest the high potential of DeltaCata for industrial enzyme engineering."
+    },
+    {
+      "title": "AbI: an agentic framework for therapeutic antibody optimisation",
+      "authors": "Ziv, Y., …, Deane, C. M.",
+      "venue": "bioRxiv",
+      "date": "16 Dec",
+      "url": "https://doi.org/10.64898/2026.12.14.773835",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.12.14.773835v1.full.pdf",
+      "tags": [
+        "plm-llm",
+        "design-models"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "An LLM agent coordinates antibody design and developability tools, and experimentally validated candidates that fix developability flags without changing CDRs.",
+      "abstract": "Therapeutic antibody development is inherently a multi-objective optimisation problem, requiring candidate antibodies to satisfy a range of developability requirements while preserving target binding. Although computational tools exist to assess many of these properties individually, combining their outputs and identifying sequence changes that improve developability without compromising function remains largely expert-driven. Here we present AbI, an agentic framework that can coordinate the Oxford Protein Informatics Group's antibody tools through a natural-language interface. AbI operates a wide range of computational tools, including sequence design and numbering, humanness assessment and developability scoring, and structure prediction, and is able to assess their outputs. AbI can combine these tools into multi-step antibody discovery and optimisation workflows. Using AbI, a researcher can specify an optimisation objective and design constraints; AbI selects and executes appropriate analyses, interprets their results, and iteratively redesigns candidates within a protocol-guided workflow that can operate autonomously or be inspected and steered by the researcher throughout. We experimentally evaluated AbI's optimisation capabilities in two settings: improving existing antibody designs and developing therapeutic candidates from antibody precursors. Across three antibody systems -- omalizumab, lorvotuzumab, and an AI-generated anti-IL-3 antibody -- AbI generated candidates that resolved developability flags without modifying any of the six CDRs. Experimental validation identified functional antigen binders in all three systems, with several candidates exhibiting improved expression or binding affinity relative to the antibodies from which they were derived. These findings demonstrate AbI's ability to integrate computational tools to produce experimentally viable antibody designs across different optimisation settings. AbI runs locally and is openly available, with its optimisation protocol and tool definitions provided as editable files."
+    },
+    {
+      "title": "IterFold-v0.8: Accurate Biomolecular Interaction Prediction for Protein Design and Virtual Cell Modeling",
+      "authors": "IterMIX Labs Team,, Xu, S., Chen, X.",
+      "venue": "bioRxiv",
+      "date": "18 Dec",
+      "url": "https://doi.org/10.64898/2026.12.12.769985",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.12.12.769985v1.full.pdf",
+      "tags": [
+        "structure-prediction",
+        "design-models"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Improved biomolecular interface predictor guides VHH design against GPCRs with 56% first-round hit rate, plus large assembly reconstruction; strong experimental validation.",
+      "abstract": "Protein design and the assembly of cellular machines both depend on the geometry of binding interfaces, yet predicting this geometry accurately from sequence remains challenging. Here we introduce IterFold-v0.8, a biomolecular structure predictor that achieves a top-ranked success rate of 77.4% on the FoldBench antibody-antigen benchmark (DockQ [&ge;] 0.23), compared with 75.6% for IsoDDE and 70.0% for OpenDDE. IterFold-v0.8 predicts 43.1% of interfaces with high accuracy (DockQ [&ge;] 0.80), substantially outperforming the other leading models evaluated at this threshold. We used these more accurate interface predictions to guide the de novo design of single-domain antibodies (VHHs) against four challenging human G protein-coupled receptors (GPCR), achieving a first-round hit rate of 56.0% (65 of 116 designs). Binding hit rates were approximately 6 times the published Chai-2 rate for CXCR4 and 20 times that for CXCR6, which lacked an experimental structure at the time of design. Large protein assemblies translate molecular interactions into cellular behavior by coordinating the activities of their constituent proteins in space and time. We therefore extended IterFold-v0.8 to reconstruct large protein assemblies from predicted subcomplexes. Compared with published results from Anthropic's Claude-optimized Big mode, IterFold achieved higher global TM-scores for both the p97 double hexamer (0.982 versus 0.54) and the PA28-capped proteasome (0.995 versus 0.69). Its largest reconstruction captured the architecture of a 216-chain clathrin cage (TM-score 0.852) comprising 183,600 residues, 2.61 times the residue count of the largest system tested in the Big mode study. Starting from these reconstructed assemblies could substantially shorten molecular dynamics sampling times, making local virtual-cell simulations computationally feasible. IterFold-v0.8 thus provides a common molecular interaction foundation for protein design and virtual-cell modeling."
+    },
+    {
+      "title": "Scalable and universal biomolecular inverse folding with ComplexMPNN",
+      "authors": "Yijie Zhang, …, Cheng Tan",
+      "venue": "arXiv",
+      "date": "17 Dec",
+      "url": "https://arxiv.org/abs/2612.27676",
+      "pdf": "https://arxiv.org/pdf/2612.27676",
+      "tags": [
+        "design-models"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Unified inverse folding for protein, RNA and DNA complexes, with experimental validation of rhodopsin expression and zinc-finger DNA binding designs.",
+      "abstract": "Inverse folding uses a target biomolecular structure to design sequences that can fold into it. In complexes, sequence design also needs to account for interactions between components. Here we present ComplexMPNN, a unified model for protein, RNA and DNA inverse folding. Its hierarchical encoder integrates structural and chemical information across the complex, and its coupled flow decoder refines sequences at selected positions. It can design individual chains or multiple components together and complete partially specified sequences. Across monomer and complex benchmarks, ComplexMPNN improves sequence recovery and refolding performance. Context analyses show that its predictions respond to partner sequences and local chemistry. Experimental tests identified rhodopsin designs with pigmentation indicating successful expression and zinc-finger designs with DNA-binding activity. By allowing interacting proteins and nucleic acids to be designed together, ComplexMPNN provides a basis for developing new protein-RNA and protein-DNA recognition pairs. Such pairs could support synthetic gene circuits in which individual regulators recognize distinct target sequences, allowing different genes to be controlled separately."
+    },
+    {
+      "title": "A Large-Scale Experimental Benchmark of Open-Source Generative Antibody Design Methods",
+      "authors": "Sledzieski, S., …, Jing, B.",
+      "venue": "bioRxiv",
+      "date": "18 Dec",
+      "url": "https://doi.org/10.64898/2026.12.17.774732",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.12.17.774732v1.full.pdf",
+      "tags": [
+        "design-models",
+        "structure-prediction",
+        "data-generation"
+      ],
+      "label": "read",
+      "score": 0.8,
+      "summary": "Wet-lab SPR benchmark of six open-source nanobody design methods across 17 targets, with cofolding ipTM tracking hit rates.",
+      "abstract": "Generative antibody design methods have proliferated, but comparisons of experimental hit rates are confounded by differences in targets, compute budgets, and binding assays, making community assessment of progress difficult. We introduce a wet-lab benchmark that compares six open-source antibody design methods on the shared task of designing nanobodies against 17 therapeutic targets. We matched the computational and experimental conditions and tested up to 24 designs per panel via surface plasmon resonance (SPR). Of 2,445 designs, 178 bind, with a median apparent KD of 310 nM. The best methods yield binders for up to 15 of the 17 targets and attain per-design success rates up to 13.8%. Across methods, mean ipTM from an independent cofolding model correlates with per-design success rates (r = 0.78) and the fraction of targets with a binder (r = 0.92). We also examined the effects of panel selection on framework usage and sequence diversity, the predicted epitope coverage of binders, and differences in sequence and interface properties between designed and natural VHHs. We release all tested sequences and their sensorgrams for community inspection and reanalysis."
+    },
+    {
+      "title": "Zero-shot design of potent and selective MC4R agonists with biased signaling and in vivo activity",
+      "authors": "Muratspahic, E., …, Baker, D.",
+      "venue": "bioRxiv",
+      "date": "14 Dec",
+      "url": "https://doi.org/10.64898/2026.12.10.771778",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.12.10.771778v1.full.pdf",
+      "tags": [
+        "design-models",
+        "lab-in-loop"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "RFdiffusion designs 32 miniproteins yielding nanomolar MC4R agonists with cryo-EM structures matching designs and in vivo activity.",
+      "abstract": "De novo protein design has enabled the generation of miniproteins targeting G protein-coupled receptors (GPCRs), but designing agonists with desired pharmacological properties remains challenging and often requires screening large miniprotein libraries or optimizing initially identified binders. Here, we introduce novocortins (NVCs), a class of de novo miniprotein agonists targeting the melanocortin 4 receptor (MC4R). Using free RFdiffusion and experimentally testing only 32 designs, we identify three agonists, of which NVC4-20 and NVC4-3 are full agonists with nanomolar potencies and no detectable activity at the other melanocortin receptors tested. Both agonists robustly activate cAMP signaling and recruit {beta}-arrestin-2, while eliciting limited ERK and RhoA activation compared with an endogenous MC4R agonist. Cryo-EM structures of both agonists bound to MC4R closely match their design models. NVC4-3 also produces a physiological response in an obese mouse model. Our results indicate that de novo protein design can yield GPCR miniprotein agonists with favorable pharmacological profiles from a limited number of experimentally tested designs."
+    },
+    {
+      "title": "Magnetic Ultra-High-Throughput Screening for Genuine Directed Evolution in a Test Tube (GENie)",
+      "authors": "Feng, L, Mao, M, Schwaneberg, U",
+      "venue": "Angew Chem Int Ed Engl",
+      "date": "2026",
+      "url": "https://doi.org/10.1002/anie.2818500",
+      "tags": [
+        "flavin-hydride",
+        "data-generation"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "Magnetic nanoparticle uHTS evolves H2O2-producing oxidases, including D-amino acid and alcohol oxidases, achieving up to 26-fold catalytic gains.",
+      "abstract": "Directed evolution has been constrained by complex screening hardware and labor-intensive workflows. Here, we report a magnetic ultrahigh-throughput screening (uHTS) platform that enables genuine test tube screening using His6-tagged peptide-functionalized iron oxide nanoparticles (SPIONs) and Fe3 +-deposited E. coli cells to establish a phenotype-genotype linkage, thereby decoupling uHTS from specialized instrumentation and democratizing directed evolution. The platform enables parallel screening with a throughput exceeding 107 events s-1 via simple magnetic separation. Using galactose oxidase as a model, we identified variants with up to a 26-fold increase in catalytic efficiency. Extensions to D-amino acid oxidase and alcohol oxidase yielded variants with 3.5- and 26-fold improvements over their respective parental enzymes after a single round of screening. By converting enzymatic activity into a magnetically capturable property, this strategy provides a simple and scalable alternative to conventional uHTS platforms, enabling rapid engineering of H2O2-generating enzymes."
+    },
+    {
+      "title": "Machine learning-guided engineering of Vitreoscilla hemoglobin enables efficient and scalable indigoid biocatalysis",
+      "authors": "Yu, X, …, Li, F",
+      "venue": "Bioresour Technol",
+      "date": "2026",
+      "url": "https://doi.org/10.1016/j.biortech.2026.136509",
+      "tags": [
+        "lab-in-loop",
+        "ml-design"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "Closed-loop ML with sequential experimental feedback engineers a Vitreoscilla hemoglobin pentamutant to 81% yield for H2O2-driven indigo production at scale.",
+      "abstract": "Efficient H2O2-driven biocatalytic production of indigoids requires catalysts that combine high oxidative activity with operationally simple reaction conditions. Vitreoscilla hemoglobin (VHb) offers a simple peroxide-driven route to indole oxidation, but its low catalytic output and the combinatorial sequence space surrounding the heme pocket limit practical use. To address this limitation, we established a closed-loop machine-learning workflow, termed CEAML, that combined pairwise interaction-related features with sequential experimental feedback to navigate the five-site sequence space. Applied to five heme-pocket residues, the initial single-site data identified Y29W as the best single mutant at 5.8% yield, while the eventual pentamutant Y29C/F43T/Q53A/P54C/V98C (VHb-M5) ranked only 25th. As experimentally measured combinations entered the training set, VHb-M5 moved to rank 2 and then rank 1 before validation, ultimately giving 81.0% HPLC yield, 11.65-fold above the WT-corrected additive expectation of 6.95%. Retrospective within-dataset analysis of all 156 variants gave a cross-validated R2 of 0.801. VHb-M5 converted indole derivatives in 31-82% HPLC yield, enabled direct cotton coloration, and at 2.0&#xa0;mmol scale (40&#xa0;mM) afforded 225.4&#xa0;mg of isolated indigo in 86% yield within 30&#xa0;min. These results show how sequential model-assisted prioritization can translate sparse enzyme-engineering data into a practically useful H2O2-driven biocatalytic process."
+    },
+    {
+      "title": "A Traceable Workflow Using a Protein Language Model for Prospective Antimicrobial Peptide Optimization and Mechanistic Characterization",
+      "authors": "Yin, L, Qian, L, Hu, S",
+      "venue": "J Chem Inf Model",
+      "date": "2026",
+      "url": "https://doi.org/10.1021/acs.jcim.6c03318",
+      "tags": [
+        "plm",
+        "lab-in-loop",
+        "function-prediction"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "ESM-2-guided beam search optimizes antimicrobial peptides, and seven of nine synthesized candidates were active, with membrane and DNA-binding mechanism assays.",
+      "abstract": "Generating antimicrobial peptide (AMP)-like sequences is increasingly tractable, but prospectively converting inactive or weakly active starting sequences into experimentally active peptides through interpretable optimization remains challenging. Here, we establish a prospective, mechanism-aware peptide optimization framework that integrates quantitative activity prediction, biophysically constrained sequence evolution, mechanism prediction and experimental validation. For the 654 held-out AMPs with measurement-derived minimum inhibitory concentration (MIC) targets, the ESM-2 ensemble achieved a Pearson correlation of 0.449 between predicted and reference log10 MIC. The correlation was 0.900 on the full test set of 1,309 peptides, which included 655 non-AMPs each assigned a fixed MIC of 8,192 &#x3bc;M. The model then provided a continuous fitness signal for a beam search that introduced traceable, stepwise amino-acid substitutions under physicochemical constraints. Seven of nine synthesized candidates inhibited at least one tested bacterial strain, two exhibited broad-spectrum activity, and model-guided substitutions restored antibacterial activity to an inactive natural peptide scaffold. A multilabel mechanism model trained on a curated, cluster-aware dataset achieved a microaveraged ROC-AUC of 0.950 and micro-AUPRC of 0.941 on an independent test set. Sequence analyses identified aromatic enrichment and lineage-dependent changes in cationicity, while structure predictions generated testable conformational hypotheses. In Aeromonas veronii, electron microscopy and NPN- and PI-uptake assays supported disruption of both the outer and cytoplasmic membranes, whereas gel retardation demonstrated concentration-dependent genomic DNA binding in vitro, consistent with the predicted dual-action mechanism. Preliminary qualitative safety assessments showed no visible hemolytic halos on sheep-blood agar and no overt morphological damage to HEK293T cells exposed to the lead peptides at 300 &#x3bc;g mL-1 for 12 h. Together, these results move protein-language-model-guided AMP discovery beyond static sequence scoring toward a prospective and experimentally accountable design-evolve-test-explain workflow."
+    },
+    {
+      "title": "Protein language models do not share a universal latent space geometry",
+      "authors": "Xenos, A., Stolz, B., Borgwardt, K.",
+      "venue": "bioRxiv",
+      "date": "16 Dec",
+      "url": "https://doi.org/10.64898/2026.12.14.773857",
+      "pdf": "https://www.biorxiv.org/content/10.64898/2026.12.14.773857v1.full.pdf",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "label": "track",
+      "score": 0.7,
+      "summary": "Shows protein language model latent spaces do not converge beyond structured-versus-disordered and homology signals, and combining PLMs improves remote annotation transfer.",
+      "abstract": "Protein language models (PLMs) embed proteins as points in high-dimensional latent spaces that serve as input to many protein prediction tasks. However, whether PLMs trained on sequence, structure or both converge on a common representation of proteins is unknown. Here, we compare eleven latent spaces from five PLM families across six hominoid proteomes. Contrary to what is reported for large language models, we find that PLMs do not converge as model size increases: each pLM family organises proteins in its own geometry, sharing little beyond a global direction that separates structured from disordered proteins. Local neighbourhoods appear to converge, but this agreement reflects sequence homology: once detectable homologs are masked, neighbourhoods are as family-specific as the global geometry. PLMs therefore agree mainly on two signals: whether a protein is structured, and which proteins are its homologs. We exploit the agreement between the PLMs as a confidence signal when embeddings are used downstream, as in annotation transfer. Where pairwise sequence search finds no homologs, removing low-agreement transfers and combining PLMs both improve annotation transfer over the best single PLM. Our results suggest that the choice of PLM affects downstream predictions, and that combining PLMs extends annotation transfer into the remote-homology regime."
+    }
+  ],
+  "backlog": [
+    {
+      "title": "Probata: benchmarking protein language models for protein retrieval using experimentally supported activities",
+      "url": "https://doi.org/10.64898/2026.12.16.774509",
+      "tags": [
+        "plm",
+        "function-prediction",
+        "data-generation"
+      ],
+      "gloss": "PLM activity-retrieval benchmark beats BLAST on remote homologs"
+    },
+    {
+      "title": "De novo design of high-affinity miniproteins that inhibit α-synuclein fibril formation",
+      "url": "https://doi.org/10.64898/2026.12.14.773951",
+      "tags": [
+        "design-models",
+        "function-prediction"
+      ],
+      "gloss": "designed miniproteins blocking alpha-synuclein fibrillization, nanomolar binders"
+    },
+    {
+      "title": "Conformational ensemble prediction for multidomain proteins and complexes",
+      "url": "https://doi.org/10.1038/s41586-026-11440-4",
+      "tags": [
+        "structure-prediction",
+        "design-models"
+      ],
+      "gloss": "flow-matching ensemble predictor for multidomain proteins and IDRs"
+    },
+    {
+      "title": "Crystal structure of Synechococcus elongatus 6-4 photolyase with a deazaflavin antenna and a covalently linked flavin",
+      "url": "https://doi.org/10.1016/j.str.2026.11.010",
+      "tags": [
+        "flavin-hydride"
+      ],
+      "gloss": "photolyase structure, deazaflavin antenna, covalent FAD"
+    },
+    {
+      "title": "PROPEL: Global Evolutionary Latents for Autoregressive Protein Language Models",
+      "url": "https://arxiv.org/abs/2612.28043",
+      "tags": [
+        "plm"
+      ],
+      "gloss": "global evolutionary latents for autoregressive PLMs, ProteinGym gains"
+    },
+    {
+      "title": "De novo designed protein induces p53-mediated anticancer activity",
+      "url": "https://doi.org/10.64898/2026.12.18.775093",
+      "tags": [
+        "design-models"
+      ],
+      "gloss": "de novo p53 TAD binders, crystal structure, cell killing"
+    },
+    {
+      "title": "Computational design of a zero-radius proximity labelling enzyme",
+      "url": "https://doi.org/10.1038/s41586-026-11398-3",
+      "tags": [
+        "design-models",
+        "ml-design"
+      ],
+      "gloss": "computationally engineered ligase for proximity labelling"
+    },
+    {
+      "title": "Stereoselective synthesis of &#x3b2;- and &#x3b3;-trifluoromethyl amines by chemo-enzymatic reduction of activated trifluoromethylated alkenes",
+      "url": "https://doi.org/10.1039/d6ra12081d",
+      "tags": [
+        "flavin-hydride"
+      ],
+      "gloss": "ene-reductase screen for chiral CF3 amines"
+    },
+    {
+      "title": "Adapting protein language models to the candidate pool: Transductive learning for antibody developability under distribution shift",
+      "url": "https://doi.org/10.64898/2026.12.15.774388",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "transductive PLM adaptation for antibody developability benchmarks"
+    },
+    {
+      "title": "TEDlm: domain-centric protein language models for homology, contact, and function prediction",
+      "url": "https://doi.org/10.1093/bioinformatics/btag948",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "domain-centric compact PLM, remote homology gains"
+    },
+    {
+      "title": "EnzymeForge: Enzyme Function Prediction Under Entry-Disjoint Evaluation",
+      "url": "https://arxiv.org/abs/2612.28687",
+      "tags": [
+        "function-prediction",
+        "plm"
+      ],
+      "gloss": "entry-disjoint enzyme function benchmark, CLEAN drops sharply"
+    },
+    {
+      "title": "A virtual screening pipeline for ultra-large library ranking based on Boltz-2 scoring",
+      "url": "https://doi.org/10.64898/2026.12.18.775133",
+      "tags": [
+        "structure-prediction"
+      ],
+      "gloss": "Boltz-2 rescoring surrogate for billion-scale screening"
+    },
+    {
+      "title": "State-Space, Attention or Hybrid? PRIMA: A Family of Foundation Models for Protein-Protein Interactions",
+      "url": "https://arxiv.org/abs/2612.31051",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "PPI foundation models comparing sequence mixers, computational"
+    },
+    {
+      "title": "Benchmarking large language models for antibody binding prediction with BaGround",
+      "url": "https://arxiv.org/abs/2612.21346",
+      "tags": [
+        "plm-llm",
+        "structure-prediction"
+      ],
+      "gloss": "LLM antibody binding benchmark with wet-lab retests"
+    },
+    {
+      "title": "TmBench: Assessing protein language models for predicting protein thermal stability",
+      "url": "https://doi.org/10.64898/2026.12.11.772873",
+      "tags": [
+        "function-prediction",
+        "plm"
+      ],
+      "gloss": "Stricter pLM thermal stability benchmark, organism-level shortcut bias"
+    },
+    {
+      "title": "De novo designed binders suppress aggregation of Cu/Zn-superoxide dismutase implicated in amyotrophic lateral sclerosis",
+      "url": "https://doi.org/10.1038/s42004-026-02200-6",
+      "tags": [
+        "design-models",
+        "structure-prediction"
+      ],
+      "gloss": "De novo SOD1 binders block aggregation; crystal-validated"
+    },
+    {
+      "title": "Overcoming systematic data biases enables accurate prediction of enzyme kcat fold changes for computational protein design",
+      "url": "https://doi.org/10.1073/pnas.2625112123",
+      "tags": [
+        "function-prediction",
+        "ml-design"
+      ],
+      "gloss": "Bias-aware kcat fold-change prediction, leakage-controlled benchmark"
+    },
+    {
+      "title": "Inverse Folding with Assignment Flow Matching",
+      "url": "https://arxiv.org/abs/2612.22708",
+      "tags": [
+        "design-models"
+      ],
+      "gloss": "Parallel flow-matching inverse folding, LigandMPNN comparison"
+    },
+    {
+      "title": "Pooling and layer choice in protein language models: a case study on homology",
+      "url": "https://doi.org/10.64898/2026.12.15.774151",
+      "tags": [
+        "plm",
+        "structure-prediction"
+      ],
+      "gloss": "Layer and pooling choice for pLM homology search"
+    },
+    {
+      "title": "High-level production of &#x3b2;-elemene in Komagataella phaffii via PLM-assisted engineering of germacrene A synthase and efflux enhancement",
+      "url": "https://doi.org/10.1016/j.synbio.2026.11.009",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "PLM-guided terpene synthase engineering, yeast titer, experimentally validated"
+    },
+    {
+      "title": "Interpretable Antimicrobial Peptide Activity Prediction for E. coli Using Contrastive Regression and Sparse Autoencoders",
+      "url": "https://doi.org/10.64898/2026.12.15.774244",
+      "tags": [
+        "plm",
+        "function-prediction"
+      ],
+      "gloss": "Interpretable ESM-based AMP MIC prediction via sparse autoencoders"
+    },
+    {
+      "title": "Structure-guided engineering enhances Hsp8Cas9 genome editing in human cells",
+      "url": "https://doi.org/10.1016/j.omtn.2026.103191",
+      "tags": [
+        "structure-prediction",
+        "ml-design"
+      ],
+      "gloss": "AlphaFold3-guided Cas9 engineering, validated editing in cells"
+    },
+    {
+      "title": "Corynebacterium glutamicum possesses a class III DNA photolyase for light-induced DNA repair after UV exposure",
+      "url": "https://doi.org/10.1007/s00253-026-14141-0",
+      "tags": [
+        "flavin-hydride"
+      ],
+      "gloss": "class III photolyase with FAD and MTHF cofactors"
+    },
+    {
+      "title": "De novo designed protein binders for programmable control of biomolecular condensates",
+      "url": "https://doi.org/10.64898/2026.12.18.775121",
+      "tags": [
+        "design-models",
+        "lab-in-loop"
+      ],
+      "gloss": "designed binders control synthetic condensates in cells"
+    },
+    {
+      "title": "Zero-parameter protein binding energetics from dynamics with SOLARIS",
+      "url": "https://doi.org/10.64898/2026.12.18.774847",
+      "tags": [
+        "function-prediction",
+        "design-models"
+      ],
+      "gloss": "zero-parameter ΔΔG from short MD; binder hit rates"
+    }
+  ]
+}
