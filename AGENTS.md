@@ -30,5 +30,5 @@ The code is here (`src/lib/notes/`), but the notes are in the private repository
 - **To read or add notes**, don't use this repo: run `gh repo clone paprikardo/notes` and follow its `AGENTS.md`. It has a script for that.
 - **Never copy note content into this repo.** For testing, use the made-up notes: `npm run dev`, then `/notes/?demo`.
 - Each device's GitHub token is in the browser's `localStorage`, so note content must never run as code.
-  Keep DOMPurify around all rendered Markdown, and use `textContent` for everything else.
+  Never turn note text into HTML (`innerHTML`); show it as text, as the editor in `live.ts` does, and keep KaTeX's `trust` off.
 - If you change the board format (`model.ts`), keep old data loading and update `notes.mjs` in the notes repo.
