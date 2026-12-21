@@ -1,6 +1,7 @@
 // Storage backend: a private GitHub repository, accessed from the browser with a
 // fine-grained token (Contents read/write on that one repo only).
 import type { Board } from "./model";
+import type { CanvasDoc } from "./canvasModel";
 
 export class Conflict extends Error {}
 export class AuthError extends Error {}
@@ -11,7 +12,22 @@ export type Backend = {
   putImage(path: string, blob: Blob): Promise<void>;
   getImage(path: string): Promise<Blob>;
   remove(path: string): Promise<void>;
+  /** Text canvases: one JSON Canvas file per canvas, canvases/<name>.canvas. */
+  listCanvases(): Promise<string[]>;
+  loadCanvas(name: string): Promise<{ doc: unknown; sha: string } | null>;
+  saveCanvas(name: string, doc: CanvasDoc, sha: string | null): Promise<string>; // Conflict if sha is stale
+  removeCanvas(name: string): Promise<void>;
+  /** Local mode only: called with the path of every file that changes on disk. */
+  watch?(cb: (path: string) => void): void;
+  /** Local mode only: commit and push the local copy, pulling in changes from GitHub. */
+  sync?(): Promise<string>;
 };
+
+export const canvasPath = (name: string) => `canvases/${name}.canvas`;
+/** File names that work on every system and in URLs. */
+export const cleanCanvasName = (name: string) => name.replace(/[\\/:*?"<>|#%\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+/** Same layout as Obsidian writes: tabs. */
+export const canvasText = (doc: CanvasDoc) => JSON.stringify(doc, null, "\t");
 
 const BOARD = "board.json";
 
@@ -66,7 +82,33 @@ export function github(repo: string, token: string): Backend {
     });
   }
 
+  async function loadText(path: string) {
+    const m = await meta(path);
+    if (!m) return null;
+    let text: string;
+    if (m.encoding === "base64" && m.content) text = b64ToText(m.content);
+    else {
+      const r = await req(`${root}/git/blobs/${m.sha}`, {}, "application/vnd.github.raw+json");
+      if (!r.ok) throw await fail(r);
+      text = await r.text();
+    }
+    return { text, sha: m.sha as string };
+  }
+
   return {
+    async listCanvases() {
+      const r = await req(url("canvases"));
+      if (r.status === 404) return [];
+      if (!r.ok) throw await fail(r);
+      const list = (await r.json()) as { name: string; type: string }[];
+      return list.filter((f) => f.type === "file" && f.name.endsWith(".canvas")).map((f) => f.name.slice(0, -7));
+    },
+    async loadCanvas(name) {
+      const f = await loadText(canvasPath(name));
+      return f && { doc: JSON.parse(f.text), sha: f.sha };
+    },
+    saveCanvas: (name, doc, sha) => put(canvasPath(name), textToB64(canvasText(doc)), sha, `Update canvas ${name}`),
+    async removeCanvas(name) { await this.remove(canvasPath(name)); },
     async load() {
       const m = await meta(BOARD);
       if (!m) {

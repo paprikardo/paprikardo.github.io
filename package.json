@@ -6,7 +6,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "radar": "node scripts/radar/run.ts",
-    "radar:dry": "node scripts/radar/run.ts --dry-run"
+    "radar:dry": "node scripts/radar/run.ts --dry-run",
+    "notes:local": "NOTES_DIR=${NOTES_DIR:-../notes} astro dev --open /notes/?local"
   },
   "type": "module",
   "dependencies": {

@@ -94,7 +94,7 @@ function mergeObj<T extends object>(base: T | undefined, local: T, remote: T): T
   return out as T;
 }
 
-function mergeList<T extends { id: string }>(base: T[], local: T[], remote: T[]): T[] {
+export function mergeList<T extends { id: string }>(base: T[], local: T[], remote: T[]): T[] {
   const B = new Map(base.map((x) => [x.id, x])), R = new Map(remote.map((x) => [x.id, x]));
   const L = new Map(local.map((x) => [x.id, x]));
   const out: T[] = [];

@@ -37,6 +37,7 @@ import "../styles/notes.css";
       <span class="nstatus" id="nstatus" aria-live="polite"></span>
       <button class="btn" id="new-group" type="button" title="Add a group frame">+ Group</button>
       <button class="btn primary" id="new-note" type="button">+ Note</button>
+      <button class="btn" id="sync-btn" type="button" hidden title="Commit the local copy and push it to GitHub (pulling in changes from other devices first)">Sync with GitHub</button>
       <button class="btn ghost" id="lock-btn" type="button" title="Forget the token on this device">Lock</button>
     </div>
     <nav class="nboards" id="boards" aria-label="Boards"></nav>
@@ -46,6 +47,7 @@ import "../styles/notes.css";
       <p class="nempty" id="list-empty" hidden>No notes yet. Press “+ Note”, or paste / drop a screenshot anywhere on this page.</p>
     </div>
     <div id="graph" class="graph" hidden></div>
+    <div id="canvas" class="tcanvas" hidden></div>
   </div>
 
   <dialog id="editor" class="neditor" aria-label="Edit note">
@@ -81,7 +83,7 @@ import "../styles/notes.css";
   <dialog id="board-ed" class="neditor nsmall" aria-label="Edit board">
     <form method="dialog">
       <input id="be-name" class="ntitle" placeholder="Board name" autocomplete="off" />
-      <p class="muted mono" style="margin:0">Drag notes onto a board tab to move them there (or use “Board” in a note’s editor).</p>
+      <p class="muted" id="be-hint" style="margin:0">Drag notes onto a board tab to move them there (or use “Board” in a note’s editor).</p>
       <div class="nfoot">
         <button class="btn danger" id="be-delete" type="button">Delete board</button>
         <span class="nspacer"></span>
