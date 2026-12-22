@@ -153,6 +153,7 @@ addEventListener("beforeunload", (e) => {
 // ---------- text canvases ----------
 // A canvas is a file canvases/<name>.canvas (JSON Canvas). It is saved on its own, merged the same way as the board.
 const CANVAS = "canvas:";
+const CVIEW = "notes.canvasView.";
 const isCanvas = (id: string) => id.startsWith(CANVAS);
 let canvasNames: string[] = [];
 let cv: CanvasView | null = null;
@@ -172,7 +173,10 @@ async function refreshCanvasList() {
 }
 async function openCanvas(name: string) {
   if (!backend) return;
-  cv ??= createCanvasView($("canvas"), { imageUrl, onChange: canvasChanged });
+  cv ??= createCanvasView($("canvas"), {
+    imageUrl, onChange: canvasChanged,
+    onView: (v) => { if (cs.name) store.set(CVIEW + cs.name, JSON.stringify(v)); }, // where you were, per canvas and device
+  });
   cs.name = name; cs.rev = cs.savedRev = 0; cs.failed = false; cs.sha = null;
   try {
     const r = await backend.loadCanvas(name);
@@ -180,7 +184,9 @@ async function openCanvas(name: string) {
     if (!r) { flash(`The canvas “${name}” doesn't exist (any more).`); canvasNames = canvasNames.filter((n) => n !== name); return switchBoard(MAIN); }
     const doc = normalizeCanvas(r.doc);
     cs.base = clone(doc); cs.sha = r.sha;
-    cv.load(doc);
+    let at = null;
+    try { at = JSON.parse(store.get(CVIEW + name) ?? "null"); } catch {}
+    cv.load(doc, at);
   } catch (e) { cs.failed = true; flash(`Couldn't open the canvas: ${errText(e)}`); }
   canvasStatus();
 }

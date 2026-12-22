@@ -11,14 +11,17 @@ const DIR: Record<Side, [number, number]> = { left: [-1, 0], right: [1, 0], top:
 type Pt = { x: number; y: number };
 type Rect = { x: number; y: number; w: number; h: number };
 
+export type Viewport = { x: number; y: number; k: number };
 export type CanvasView = {
-  load(doc: CanvasDoc): void;
+  /** Show a document; at the given viewport if there is one, else fitted. */
+  load(doc: CanvasDoc, at?: Viewport | null): void;
+  viewport(): Viewport;
   update(doc: CanvasDoc): void;
   doc(): CanvasDoc;
   destroy(): void;
 };
 
-export function createCanvasView(host: HTMLElement, opts: { onChange: () => void; imageUrl: (p: string) => Promise<string> }): CanvasView {
+export function createCanvasView(host: HTMLElement, opts: { onChange: () => void; onView?: (v: Viewport) => void; imageUrl: (p: string) => Promise<string> }): CanvasView {
   host.innerHTML = `<div class="tc-vp"><div class="tc-world"><div class="tc-groups"></div><svg class="tc-edges" aria-hidden="true"><defs>
     <marker id="tc-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker>
     <marker id="tc-ah-sel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker>
@@ -46,7 +49,10 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
   const groupAt = (p: Pt) => groups().filter((g) => inside(g, p)).sort((a, b) => a.width * a.height - b.width * b.height)[0];
 
   // ---------- view ----------
+  let viewTimer = 0;
   function apply() {
+    clearTimeout(viewTimer);
+    viewTimer = window.setTimeout(() => opts.onView?.({ ...view }), 300);
     world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`;
     const g = 24 * view.k;
     vp.style.backgroundSize = `${g}px ${g}px`;
@@ -376,12 +382,14 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
   }
 
   return {
-    load(doc) {
+    load(doc, at) {
       for (const id of [...els.keys()]) dropEl(id);
       data = doc; sel = null;
       reconcile();
-      requestAnimationFrame(() => requestAnimationFrame(fit));
+      if (at && [at.x, at.y, at.k].every(Number.isFinite)) { view = { x: at.x, y: at.y, k: clamp(at.k, 0.2, 2) }; apply(); }
+      else requestAnimationFrame(() => requestAnimationFrame(fit));
     },
+    viewport: () => ({ ...view }),
     update(doc) { data = doc; reconcile(); },
     doc: () => data,
     destroy() { removeEventListener("keydown", onKey); ro.disconnect(); for (const id of [...els.keys()]) dropEl(id); host.replaceChildren(); },
