@@ -48,6 +48,9 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
   const rect = (n: CanvasNode): Rect => ({ x: n.x, y: n.y, w: n.width, h: hOf(n) });
   const center = (n: CanvasNode): Pt => { const r = rect(n); return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; };
   const inside = (g: GroupNode, p: Pt) => p.x > g.x && p.x < g.x + g.width && p.y > g.y && p.y < g.y + g.height;
+  const contains = (a: GroupNode, b: GroupNode) => b.x >= a.x && b.y >= a.y && b.x + b.width <= a.x + a.width && b.y + b.height <= a.y + a.height;
+  const overlaps = (a: GroupNode, b: GroupNode, gap = 0) =>
+    a.x < b.x + b.width + gap && b.x < a.x + a.width + gap && a.y < b.y + b.height + gap && b.y < a.y + a.height + gap;
   const groupAt = (p: Pt) => groups().filter((g) => inside(g, p)).sort((a, b) => a.width * a.height - b.width * b.height)[0];
 
   // ---------- view ----------
@@ -172,7 +175,7 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
     let grew = false;
     for (const n of texts()) {
       n.height = hOf(n);
-      const g = groupAt({ x: n.x + 10, y: n.y + 10 });
+      const g = groupAt(center(n)); // same rule as membership: the middle of the paragraph
       if (g) { const before = g.height + g.width; grow(g, n); if (g.height + g.width !== before) grew = true; }
     }
     renderGroups(); drawEdges();
@@ -216,12 +219,30 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
     label.addEventListener("keydown", (e) => { if (e.key === "Enter") label.blur(); });
     (el.querySelector(".tc-grip") as HTMLElement).addEventListener("pointerdown", (e) => {
       const m = me(); if (!m) return;
-      const members = texts().filter((n) => groupAt(center(n)) === m).map((n) => [n, n.x, n.y] as const), gx = m.x, gy = m.y;
-      drag(e, (dx, dy) => {
+      // What moves along: sub-chapters lying fully inside, and the paragraphs of this chapter and its sub-chapters.
+      const subs = groups().filter((g) => g !== m && contains(m, g));
+      const mine = new Set<CanvasNode>([m, ...subs]);
+      const members = [...subs, ...texts().filter((n) => { const g = groupAt(center(n)); return !!g && mine.has(g); })]
+        .map((n) => [n, n.x, n.y] as const), gx = m.x, gy = m.y;
+      const shift = (dx: number, dy: number) => {
         m.x = Math.round(gx + dx); m.y = Math.round(gy + dy);
-        for (const [n, x, y] of members) { n.x = Math.round(x + dx); n.y = Math.round(y + dy); place(els.get(n.id)!, n); }
+        for (const [n, x, y] of members) { n.x = Math.round(x + dx); n.y = Math.round(y + dy); if (n.type === "text") place(els.get(n.id)!, n); }
         renderGroups(); drawEdges();
-      }, changed);
+      };
+      drag(e, shift, () => {
+        // Dropped partly onto another chapter? Push it just far enough aside, so no paragraphs change chapter.
+        // (Dropped completely inside a bigger chapter is fine: it becomes a sub-chapter.)
+        let dx = m.x - gx, dy = m.y - gy;
+        for (let i = 0; i < 12; i++) {
+          const hit = groups().find((g) => !mine.has(g) && !contains(g, m) && overlaps(g, m, 24));
+          if (!hit) break;
+          const moves = [hit.x + hit.width + 24 - m.x, hit.x - 24 - (m.x + m.width)].map((d) => [d, 0])
+            .concat([hit.y + hit.height + 24 - m.y, hit.y - 24 - (m.y + m.height)].map((d) => [0, d]));
+          const [mx, my] = moves.sort((a, b) => Math.abs(a[0] + a[1]) - Math.abs(b[0] + b[1]))[0];
+          dx += mx; dy += my; shift(dx, dy);
+        }
+        changed();
+      });
     });
     (el.querySelector(".tc-grz") as HTMLElement).addEventListener("pointerdown", (e) => {
       const m = me(); if (!m) return;
