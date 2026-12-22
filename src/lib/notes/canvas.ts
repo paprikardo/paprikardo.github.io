@@ -16,12 +16,14 @@ export type CanvasView = {
   /** Show a document; at the given viewport if there is one, else fitted. */
   load(doc: CanvasDoc, at?: Viewport | null): void;
   viewport(): Viewport;
+  /** True while something is being dragged: take in outside changes only afterwards (onIdle says when). */
+  busy(): boolean;
   update(doc: CanvasDoc): void;
   doc(): CanvasDoc;
   destroy(): void;
 };
 
-export function createCanvasView(host: HTMLElement, opts: { onChange: () => void; onView?: (v: Viewport) => void; imageUrl: (p: string) => Promise<string> }): CanvasView {
+export function createCanvasView(host: HTMLElement, opts: { onChange: () => void; onView?: (v: Viewport) => void; onIdle?: () => void; imageUrl: (p: string) => Promise<string> }): CanvasView {
   host.innerHTML = `<div class="tc-vp"><div class="tc-world"><div class="tc-groups"></div><svg class="tc-edges" aria-hidden="true"><defs>
     <marker id="tc-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker>
     <marker id="tc-ah-sel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker>
@@ -78,15 +80,19 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
   }
 
   // ---------- dragging ----------
+  let held = 0; // drags in progress
+  const release = () => { held = Math.max(0, held - 1); if (!held) opts.onIdle?.(); };
   function drag(e: PointerEvent, move: (dx: number, dy: number, ev: PointerEvent) => void, end?: (ev: PointerEvent) => void) {
     e.preventDefault(); e.stopPropagation();
     const t = e.currentTarget as HTMLElement, sx = e.clientX, sy = e.clientY;
     t.setPointerCapture(e.pointerId);
+    held++;
     let moved = false;
     const mv = (ev: PointerEvent) => { moved = true; move((ev.clientX - sx) / view.k, (ev.clientY - sy) / view.k, ev); };
     const up = (ev: PointerEvent) => {
       t.removeEventListener("pointermove", mv); t.removeEventListener("pointerup", up); t.removeEventListener("pointercancel", up);
       if (moved) end?.(ev);
+      release();
     };
     t.addEventListener("pointermove", mv); t.addEventListener("pointerup", up); t.addEventListener("pointercancel", up);
   }
@@ -280,6 +286,7 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
     const port = e.currentTarget as HTMLElement, n = node(from); if (!n) return;
     const a = center(n);
     port.setPointerCapture(e.pointerId);
+    held++;
     const temp = document.createElementNS(NS, "path");
     temp.setAttribute("class", "temp"); svg.append(temp);
     const target = (ev: PointerEvent) => (document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".tc-para") as HTMLElement | null);
@@ -293,6 +300,7 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
       port.removeEventListener("pointermove", mv); port.removeEventListener("pointerup", up); port.removeEventListener("pointercancel", up);
       temp.remove();
       for (const c of pl.children) c.classList.remove("target");
+      queueMicrotask(release);
       const to = ev.type === "pointerup" ? target(ev)?.dataset.id : undefined;
       if (to && to !== from && !data.edges.some((x) => x.fromNode === from && x.toNode === to)) {
         data.edges.push({ id: uid(), fromNode: from, toNode: to, toEnd: "arrow" });
@@ -390,6 +398,7 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
       else requestAnimationFrame(() => requestAnimationFrame(fit));
     },
     viewport: () => ({ ...view }),
+    busy: () => held > 0,
     update(doc) { data = doc; reconcile(); },
     doc: () => data,
     destroy() { removeEventListener("keydown", onKey); ro.disconnect(); for (const id of [...els.keys()]) dropEl(id); host.replaceChildren(); },

@@ -157,7 +157,7 @@ const CVIEW = "notes.canvasView.";
 const isCanvas = (id: string) => id.startsWith(CANVAS);
 let canvasNames: string[] = [];
 let cv: CanvasView | null = null;
-const cs = { name: "", base: null as CanvasDoc | null, sha: null as string | null, rev: 0, savedRev: 0, saving: false, failed: false, timer: 0 };
+const cs = { name: "", base: null as CanvasDoc | null, sha: null as string | null, rev: 0, savedRev: 0, saving: false, failed: false, timer: 0, pullLater: false };
 
 function canvasStatus() {
   const s = $("nstatus");
@@ -175,6 +175,7 @@ async function openCanvas(name: string) {
   if (!backend) return;
   cv ??= createCanvasView($("canvas"), {
     imageUrl, onChange: canvasChanged,
+    onIdle: () => { if (cs.pullLater) { cs.pullLater = false; pullCanvas(); } },
     onView: (v) => { if (cs.name) store.set(CVIEW + cs.name, JSON.stringify(v)); }, // where you were, per canvas and device
   });
   cs.name = name; cs.rev = cs.savedRev = 0; cs.failed = false; cs.sha = null;
@@ -215,10 +216,12 @@ async function saveCanvas(): Promise<void> {
 /** Take in the newest version of the open canvas, merged with what has not been saved yet. */
 async function pullCanvas(force = false) {
   if (!backend || !cv || !isCanvas(current) || !cs.name || (cs.saving && !force)) return;
+  if (cv.busy()) { cs.pullLater = true; return; } // never pull the floor out from under a drag
   const name = cs.name;
   try {
     const r = await backend.loadCanvas(name);
     if (!r || name !== cs.name || r.sha === cs.sha || (cs.saving && !force)) return;
+    if (cv.busy()) { cs.pullLater = true; return; }
     const remote = normalizeCanvas(r.doc);
     const dirty = cs.rev !== cs.savedRev;
     cv.update(dirty && cs.base ? mergeCanvas(cs.base, cv.doc(), remote) : remote);
