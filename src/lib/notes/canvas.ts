@@ -87,14 +87,23 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
     const t = e.currentTarget as HTMLElement, sx = e.clientX, sy = e.clientY;
     t.setPointerCapture(e.pointerId);
     held++;
-    let moved = false;
-    const mv = (ev: PointerEvent) => { moved = true; move((ev.clientX - sx) / view.k, (ev.clientY - sy) / view.k, ev); };
-    const up = (ev: PointerEvent) => {
-      t.removeEventListener("pointermove", mv); t.removeEventListener("pointerup", up); t.removeEventListener("pointercancel", up);
-      if (moved) end?.(ev);
+    let moved = false, done = false;
+    const mv = (ev: PointerEvent) => {
+      if (ev.pointerType === "mouse" && ev.buttons === 0) return up(ev); // the release got lost: stop, don't follow a hover
+      moved = true; move((ev.clientX - sx) / view.k, (ev.clientY - sy) / view.k, ev);
+    };
+    const up = (ev: Event) => {
+      if (done) return;
+      done = true;
+      t.removeEventListener("pointermove", mv);
+      for (const [o, n] of ends) o.removeEventListener(n, up);
+      if (moved) end?.(ev as PointerEvent);
       release();
     };
-    t.addEventListener("pointermove", mv); t.addEventListener("pointerup", up); t.addEventListener("pointercancel", up);
+    // The release can arrive in different places (or not at all, if the window loses focus): listen everywhere.
+    const ends: [EventTarget, string][] = [[t, "pointerup"], [t, "pointercancel"], [t, "lostpointercapture"], [window, "pointerup"], [window, "blur"]];
+    t.addEventListener("pointermove", mv);
+    for (const [o, n] of ends) o.addEventListener(n, up);
   }
   /** Stretch a chapter so it holds a paragraph. */
   function grow(g: GroupNode, n: CanvasNode) {
@@ -290,14 +299,19 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
     const temp = document.createElementNS(NS, "path");
     temp.setAttribute("class", "temp"); svg.append(temp);
     const target = (ev: PointerEvent) => (document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".tc-para") as HTMLElement | null);
+    let done = false;
     const mv = (ev: PointerEvent) => {
+      if (ev.pointerType === "mouse" && ev.buttons === 0) return up(new PointerEvent("pointercancel"));
       const p = toWorld(ev.clientX, ev.clientY);
       temp.setAttribute("d", `M${a.x} ${a.y}L${p.x} ${p.y}`);
       const t = target(ev);
       for (const c of pl.children) c.classList.toggle("target", c === t && t.dataset.id !== from);
     };
     const up = (ev: PointerEvent) => {
+      if (done) return;
+      done = true;
       port.removeEventListener("pointermove", mv); port.removeEventListener("pointerup", up); port.removeEventListener("pointercancel", up);
+      port.removeEventListener("lostpointercapture", up); removeEventListener("blur", cancel);
       temp.remove();
       for (const c of pl.children) c.classList.remove("target");
       queueMicrotask(release);
@@ -307,7 +321,9 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
         drawEdges(); changed();
       }
     };
+    const cancel = () => up(new PointerEvent("pointercancel"));
     port.addEventListener("pointermove", mv); port.addEventListener("pointerup", up); port.addEventListener("pointercancel", up);
+    port.addEventListener("lostpointercapture", up); addEventListener("blur", cancel);
   }
 
   // ---------- selection ----------
@@ -340,6 +356,7 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
   });
   vp.addEventListener("pointermove", (e) => {
     if (!pts.has(e.pointerId)) return;
+    if (e.pointerType === "mouse" && e.buttons === 0) { pts.delete(e.pointerId); return; } // release got lost
     const before = [...pts.values()].map((p) => ({ ...p }));
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const after = [...pts.values()];
@@ -350,7 +367,8 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
     zoomAt(m1.x, m1.y, dist(after) / dist(before));
   });
   const lift = (e: PointerEvent) => pts.delete(e.pointerId);
-  vp.addEventListener("pointerup", lift); vp.addEventListener("pointercancel", lift);
+  vp.addEventListener("pointerup", lift); vp.addEventListener("pointercancel", lift); vp.addEventListener("lostpointercapture", lift);
+  addEventListener("blur", () => pts.clear());
   vp.addEventListener("wheel", (e) => {
     e.preventDefault();
     if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.01));
