@@ -287,3 +287,5 @@ body.notedrag .btab:not([aria-pressed="true"]):not(.add) { border-style: dashed;
 .tc-labels { position: absolute; left: 0; top: 0; pointer-events: none; }
 .tc-elabel { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis;
   font-size: 13px; font-style: italic; color: var(--muted); background: var(--bg); padding: 1px 8px; border-radius: 99px; border: 1px solid var(--border); }
+/* The paragraph you point at, edit or hold comes to the front, so a partly covered one can be reached. */
+.tc-para:hover, .tc-para:focus-within, .tc-para.sel { z-index: 2; }

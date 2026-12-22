@@ -108,6 +108,22 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
     t.addEventListener("pointermove", mv);
     for (const [o, n] of ends) o.addEventListener(n, up);
   }
+  /** Move paragraph n the shortest way out of any paragraph it overlaps (a few rounds, for crowded spots). */
+  function unstack(n: TextNode) {
+    const gap = 16;
+    for (let i = 0; i < 12; i++) {
+      const a = rect(n);
+      const hit = texts().find((o) => { if (o === n) return false; const b = rect(o);
+        return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; });
+      if (!hit) break;
+      const b = rect(hit);
+      const moves: [number, number][] = [[b.x + b.w + gap - a.x, 0], [b.x - gap - (a.x + a.w), 0], [0, b.y + b.h + gap - a.y], [0, b.y - gap - (a.y + a.h)]];
+      const [dx, dy] = moves.sort((p, q) => Math.abs(p[0] + p[1]) - Math.abs(q[0] + q[1]))[0];
+      n.x = Math.round(n.x + dx); n.y = Math.round(n.y + dy);
+      place(els.get(n.id)!, n);
+    }
+    drawEdges();
+  }
   /** Stretch a chapter so it holds a paragraph. */
   function grow(g: GroupNode, n: CanvasNode) {
     const r = rect(n), x1 = Math.min(g.x, r.x - 28), y1 = Math.min(g.y, r.y - 64);
@@ -139,6 +155,7 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
       const x0 = m.x, y0 = m.y, from = groupAt(center(m));
       drag(e, (dx, dy) => { m.x = Math.round(x0 + dx); m.y = Math.round(y0 + dy); place(el, m); hover(groupAt(center(m))); drawEdges(); }, (ev) => {
         hover(null);
+        unstack(m); // dropped onto another paragraph? slide it just far enough aside that neither covers the other
         const to = groupAt(center(m)) ?? (ev.altKey ? undefined : from); // dragged out: the chapter stretches, unless ⌥ is held
         if (to) grow(to, m);
         renderGroups(); drawEdges(); changed();
