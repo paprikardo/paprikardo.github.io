@@ -707,11 +707,33 @@ function imageNote(files: File[], at?: { x: number; y: number }) {
   openEditor(n.id);
   addImages(n.id, files);
 }
+/** Images on a canvas: into the paragraph they're dropped on (or the one being edited), else a new paragraph there. */
+async function canvasImages(files: File[], at?: { clientX: number; clientY: number }) {
+  for (const f of files) {
+    if (!backend || !cv) break;
+    uploads++; status();
+    let ref = "";
+    try {
+      const blob = await compress(f);
+      const path = `images/canvas-${uid()}.${extOf(blob.type)}`;
+      ref = `![](${path})`;
+      urls.set(path, Promise.resolve(URL.createObjectURL(blob)));
+      cv.insert(ref, at);
+      await backend.putImage(path, blob);
+    } catch (e) {
+      alert(`Couldn't upload the image: ${errText(e)}`);
+      if (ref) cv.remove(ref);
+    } finally {
+      uploads--; status();
+    }
+  }
+}
 addEventListener("paste", (e) => {
   if ($("app").hidden) return;
   const files = imageFiles(e.clipboardData?.files);
   if (!files.length) return;
-  e.preventDefault(); imageNote(files);
+  e.preventDefault();
+  if (isCanvas(current) && !curId) canvasImages(files); else imageNote(files);
 });
 const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes("Files");
 addEventListener("dragover", (e) => { if (hasFiles(e) && !$("app").hidden) { e.preventDefault(); document.body.classList.add("filedrag"); } });
@@ -722,6 +744,7 @@ addEventListener("drop", (e) => {
   e.preventDefault();
   const files = imageFiles(e.dataTransfer?.files);
   if (!files.length) return;
+  if (isCanvas(current) && !curId) return void canvasImages(files, { clientX: e.clientX, clientY: e.clientY });
   const overGraph = view === "graph" && !curId && $("graph").contains(document.elementFromPoint(e.clientX, e.clientY));
   const p = overGraph ? graph.toWorld(e.clientX, e.clientY) : null;
   imageNote(files, p ? { x: p.x - NODE_W / 2, y: p.y - 40 } : undefined);

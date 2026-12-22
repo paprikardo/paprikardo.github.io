@@ -18,6 +18,10 @@ export type CanvasView = {
   viewport(): Viewport;
   /** True while something is being dragged: take in outside changes only afterwards (onIdle says when). */
   busy(): boolean;
+  /** Put Markdown (an image) into the paragraph under the pointer, or the one being edited; else into a new paragraph there. */
+  insert(md: string, at?: { clientX: number; clientY: number }): void;
+  /** Take Markdown out again (a failed upload). */
+  remove(md: string): void;
   update(doc: CanvasDoc): void;
   doc(): CanvasDoc;
   destroy(): void;
@@ -198,12 +202,13 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
     renderGroups(); drawEdges();
     if (grew) changed();
   });
-  function addText(x: number, y: number) {
-    const n: TextNode = { id: uid(), type: "text", text: "", x: Math.round(x), y: Math.round(y), width: 380, height: 80 };
+  function addText(x: number, y: number, text = "") {
+    const n: TextNode = { id: uid(), type: "text", text, x: Math.round(x), y: Math.round(y), width: 380, height: 80 };
     data.nodes.push(n); makePara(n);
-    const g = groupAt({ x: x + 40, y: y + 20 }); if (g) { grow(g, n); renderGroups(); }
-    eds.get(n.id)!.focus();
+    const g = groupAt(center(n)); if (g) { grow(g, n); renderGroups(); }
+    if (!text) eds.get(n.id)!.focus();
     changed();
+    return n;
   }
   function removeNode(id: string) {
     data.nodes = data.nodes.filter((n) => n.id !== id);
@@ -455,6 +460,18 @@ export function createCanvasView(host: HTMLElement, opts: { onChange: () => void
     },
     viewport: () => ({ ...view }),
     busy: () => held > 0,
+    insert(md, at) {
+      const under = at ? (document.elementFromPoint(at.clientX, at.clientY)?.closest(".tc-para") as HTMLElement | null)
+        : (document.activeElement?.closest?.(".tc-para") as HTMLElement | null);
+      const ed = under?.dataset.id ? eds.get(under.dataset.id) : undefined;
+      if (ed) return ed.insertBlock(md); // a drop already put the cursor where the image landed
+      const c = at ?? middle(), p = toWorld("clientX" in c ? c.clientX : c.cx, "clientY" in c ? c.clientY : c.cy);
+      const n = addText(p.x - 40, p.y - 20, md);
+      setTimeout(() => { unstack(n); changed(); }, 700); // once the image has its height: don't cover a neighbour
+    },
+    remove(md) {
+      for (const n of texts()) if (n.text.includes(md)) { n.text = n.text.replace(md, "").trim(); eds.get(n.id)?.set(n.text); changed(); }
+    },
     update(doc) { data = doc; reconcile(); },
     doc: () => data,
     destroy() { removeEventListener("keydown", onKey); ro.disconnect(); for (const id of [...els.keys()]) dropEl(id); host.replaceChildren(); },
