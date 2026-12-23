@@ -1,7 +1,9 @@
 // The notes page: unlock, list + graph views, the note editor (overlay or its own tab via
 // ?note=<id>), and saving/syncing. Every tab and device saves the whole board; concurrent
 // changes are merged automatically (see merge() in model.ts).
-import { github, compress, extOf, Conflict, AuthError, type Backend } from "./storage";
+import { github, compress, extOf, cleanCanvasName, Conflict, AuthError, type Backend } from "./storage";
+import { normalizeCanvas, mergeCanvas, type CanvasDoc } from "./canvasModel";
+import { createCanvasView, type CanvasView } from "./canvas";
 import { emptyBoard, normalize, merge, uid, placeFree, nextColor, GROUP_COLORS, MAIN, type Board, type Note } from "./model";
 import { createGraph, NODE_W } from "./graph";
 import { imagesIn, plain } from "./md";
@@ -28,7 +30,7 @@ let base: Board = emptyBoard(); // last version this tab and the server agreed o
 let sha: string | null = null;
 let rev = 0, savedRev = 0, saving = false, failed = false, uploads = 0, retries = 0, timer = 0;
 let view: "list" | "graph" = "list";
-let current: string = store.get(CURRENT) ?? MAIN; // board on screen
+let current: string = store.get(CURRENT) ?? MAIN; // board on screen, or "canvas:<name>"
 const views = new Map<string, { tx: number; ty: number; k: number }>(); // graph viewport per board
 
 /** The part of the file that is on the current board. */
@@ -68,6 +70,7 @@ const graph = createGraph($("graph"), {
 
 // ---------- saving & syncing ----------
 function status() {
+  if (isCanvas(current)) return canvasStatus();
   const s = $("nstatus");
   s.textContent = uploads ? "Uploading…" : saving ? "Saving…" : failed ? "Offline · will retry"
     : rev !== savedRev ? "Unsaved" : "Saved";
@@ -136,9 +139,109 @@ if (channel) channel.onmessage = (e) => {
   const m = e.data;
   if (m?.repo === repoName && !saving) absorb(normalize(m.board), m.sha);
 };
-document.addEventListener("visibilitychange", () => (document.hidden ? save() : refresh()));
-setInterval(() => { if (!document.hidden) refresh(); }, 60_000);
-addEventListener("beforeunload", (e) => { if (rev !== savedRev || uploads) { save(); e.preventDefault(); } });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { save(); saveCanvas(); } else { refresh(); pullCanvas(); }
+});
+setInterval(() => { if (!document.hidden) { refresh(); refreshCanvasList(); } }, 60_000);
+// Online, an open canvas checks for changes every few seconds (an agent or another device may be writing).
+// In local mode the dev server tells us about every change at once instead.
+setInterval(() => { if (!document.hidden && !backend?.watch) pullCanvas(); }, 4000);
+addEventListener("beforeunload", (e) => {
+  if (rev !== savedRev || uploads || cs.rev !== cs.savedRev) { save(); saveCanvas(); e.preventDefault(); }
+});
+
+// ---------- text canvases ----------
+// A canvas is a file canvases/<name>.canvas (JSON Canvas). It is saved on its own, merged the same way as the board.
+const CANVAS = "canvas:";
+const CVIEW = "notes.canvasView.";
+const isCanvas = (id: string) => id.startsWith(CANVAS);
+let canvasNames: string[] = [];
+let cv: CanvasView | null = null;
+const cs = { name: "", base: null as CanvasDoc | null, sha: null as string | null, rev: 0, savedRev: 0, saving: false, failed: false, timer: 0, pullLater: false };
+
+function canvasStatus() {
+  const s = $("nstatus");
+  s.textContent = cs.saving ? "Saving…" : cs.failed ? "Offline · will retry" : cs.rev !== cs.savedRev ? "Unsaved" : "Saved";
+  s.dataset.state = cs.failed ? "bad" : "";
+}
+async function refreshCanvasList() {
+  if (!backend) return;
+  try {
+    const names = (await backend.listCanvases()).sort((a, b) => a.localeCompare(b));
+    if (names.join("\n") !== canvasNames.join("\n")) { canvasNames = names; if (!single) renderBoards(); }
+  } catch {}
+}
+async function openCanvas(name: string) {
+  if (!backend) return;
+  cv ??= createCanvasView($("canvas"), {
+    imageUrl, onChange: canvasChanged,
+    onIdle: () => { if (cs.pullLater) { cs.pullLater = false; pullCanvas(); } },
+    onView: (v) => { if (cs.name) store.set(CVIEW + cs.name, JSON.stringify(v)); }, // where you were, per canvas and device
+  });
+  cs.name = name; cs.rev = cs.savedRev = 0; cs.failed = false; cs.sha = null;
+  try {
+    const r = await backend.loadCanvas(name);
+    if (cs.name !== name) return;
+    if (!r) { flash(`The canvas “${name}” doesn't exist (any more).`); canvasNames = canvasNames.filter((n) => n !== name); return switchBoard(MAIN); }
+    const doc = normalizeCanvas(r.doc);
+    cs.base = clone(doc); cs.sha = r.sha;
+    let at = null;
+    try { at = JSON.parse(store.get(CVIEW + name) ?? "null"); } catch {}
+    cv.load(doc, at);
+  } catch (e) { cs.failed = true; flash(`Couldn't open the canvas: ${errText(e)}`); }
+  canvasStatus();
+}
+function canvasChanged() {
+  cs.rev++; canvasStatus();
+  clearTimeout(cs.timer); cs.timer = window.setTimeout(saveCanvas, backend?.watch ? 250 : 800);
+}
+async function saveCanvas(): Promise<void> {
+  clearTimeout(cs.timer);
+  if (!backend || !cv || cs.saving || cs.rev === cs.savedRev || !cs.name) return;
+  cs.saving = true; canvasStatus();
+  const at = cs.rev, name = cs.name, snap = clone(cv.doc());
+  try {
+    const nsha = await backend.saveCanvas(name, snap, cs.sha);
+    if (name === cs.name) { cs.sha = nsha; cs.base = snap; cs.savedRev = at; }
+    cs.failed = false;
+  } catch (e) {
+    cs.saving = false;
+    if (e instanceof Conflict) await pullCanvas(true); // someone else wrote it: merge, then save again
+    else { cs.failed = true; console.error(e); cs.timer = window.setTimeout(saveCanvas, 10_000); }
+  } finally {
+    cs.saving = false; canvasStatus();
+    if (!cs.failed && cs.rev !== cs.savedRev) { clearTimeout(cs.timer); cs.timer = window.setTimeout(saveCanvas, 250); }
+  }
+}
+/** Take in the newest version of the open canvas, merged with what has not been saved yet. */
+async function pullCanvas(force = false) {
+  if (!backend || !cv || !isCanvas(current) || !cs.name || (cs.saving && !force)) return;
+  if (cv.busy()) { cs.pullLater = true; return; } // never pull the floor out from under a drag
+  const name = cs.name;
+  try {
+    const r = await backend.loadCanvas(name);
+    if (!r || name !== cs.name || r.sha === cs.sha || (cs.saving && !force)) return;
+    if (cv.busy()) { cs.pullLater = true; return; }
+    const remote = normalizeCanvas(r.doc);
+    const dirty = cs.rev !== cs.savedRev;
+    cv.update(dirty && cs.base ? mergeCanvas(cs.base, cv.doc(), remote) : remote);
+    cs.base = clone(remote); cs.sha = r.sha;
+    if (dirty) { clearTimeout(cs.timer); cs.timer = window.setTimeout(saveCanvas, 150); }
+  } catch {}
+}
+async function flushCanvas() {
+  for (let i = 0; i < 40 && (cs.rev !== cs.savedRev || cs.saving); i++) { await saveCanvas(); await sleep(150); }
+}
+async function newCanvas() {
+  const name = cleanCanvasName(prompt("Name of the new canvas")?.trim() ?? "");
+  if (!name || !backend) return;
+  if (!canvasNames.includes(name)) {
+    try { await backend.saveCanvas(name, { nodes: [], edges: [] }, null); }
+    catch (e) { if (!(e instanceof Conflict)) return flash(`Couldn't create the canvas: ${errText(e)}`); }
+    canvasNames = [...canvasNames, name].sort((a, b) => a.localeCompare(b));
+  }
+  switchBoard(CANVAS + name);
+}
 
 // ---------- notes & groups ----------
 function newNote(opts: { x?: number; y?: number; group?: string } = {}) {
@@ -283,7 +386,7 @@ function flash(msg: string) {
 }
 
 function renderBoards() {
-  if (!board.boards.some((b) => b.id === current)) current = MAIN;
+  if (isCanvas(current) ? !canvasNames.includes(current.slice(CANVAS.length)) : !board.boards.some((b) => b.id === current)) current = MAIN;
   const counts = new Map<string, number>();
   for (const n of board.notes) counts.set(n.board, (counts.get(n.board) ?? 0) + 1);
   const tabs = board.boards.map((b) => {
@@ -314,14 +417,51 @@ function renderBoards() {
     board.boards.push({ id, name });
     changed(); switchBoard(id);
   });
-  $("boards").replaceChildren(...tabs, add);
+  const ctabs = canvasNames.map((name) => {
+    const t = document.createElement("button");
+    const id = CANVAS + name;
+    t.type = "button"; t.className = "btab ctab"; t.dataset.canvas = name;
+    t.setAttribute("aria-pressed", String(id === current));
+    t.title = id === current ? "Text canvas · click to delete" : "Text canvas";
+    const icon = document.createElement("span"); icon.className = "cicon"; icon.textContent = "¶";
+    const label = document.createElement("span"); label.textContent = name;
+    t.append(icon, label);
+    t.addEventListener("click", () => (id === current ? editCanvas(name) : switchBoard(id)));
+    return t;
+  });
+  const addc = document.createElement("button");
+  addc.type = "button"; addc.className = "btab add"; addc.textContent = "+ Canvas";
+  addc.title = "A whiteboard of paragraphs with arrows between them";
+  addc.addEventListener("click", newCanvas);
+  $("boards").replaceChildren(...tabs, ...ctabs, add, addc);
 }
 
 function switchBoard(id: string) {
-  if (view === "graph") views.set(current, graph.getView());
+  if (isCanvas(current)) saveCanvas();
+  else if (view === "graph") views.set(current, graph.getView());
   current = id; store.set(CURRENT, id);
+  if (isCanvas(id)) { renderBoards(); applyMode(); openCanvas(id.slice(CANVAS.length)); return; }
+  cs.name = "";
   graph.setView(views.get(id) ?? null);
-  render();
+  setView(view);
+}
+
+/** Show the canvas, or the list / graph of the current board. */
+function applyMode() {
+  const c = isCanvas(current);
+  $("app").classList.toggle("cmode", c);
+  $("canvas").hidden = !c;
+  $("list").hidden = c || view !== "list"; $("graph").hidden = c || view !== "graph";
+  $("search").hidden = c || view !== "list"; $("new-group").hidden = c || view !== "graph";
+  status();
+}
+function editCanvas(name: string) {
+  beName.value = name; beName.disabled = true;
+  ($("be-delete") as HTMLButtonElement).hidden = false;
+  ($("be-delete") as HTMLButtonElement).textContent = "Delete canvas";
+  ($("be-hint") as HTMLElement).textContent = `Stored as canvases/${name}.canvas in the notes repository (JSON Canvas, readable by Obsidian).`;
+  be.dataset.board = ""; be.dataset.canvas = name;
+  be.showModal();
 }
 
 /** Move a note to another board: it leaves its group, arrows to notes left behind are removed. */
@@ -346,16 +486,26 @@ function moveNote(id: string, target: string): boolean {
 const be = $("board-ed") as HTMLDialogElement, beName = $("be-name") as HTMLInputElement;
 function editBoard(id: string) {
   const b = board.boards.find((x) => x.id === id); if (!b) return;
-  beName.value = b.name;
+  beName.value = b.name; beName.disabled = false;
   ($("be-delete") as HTMLButtonElement).hidden = id === MAIN;
-  be.dataset.board = id;
+  ($("be-delete") as HTMLButtonElement).textContent = "Delete board";
+  ($("be-hint") as HTMLElement).textContent = "Drag notes onto a board tab to move them there (or use “Board” in a note’s editor).";
+  be.dataset.board = id; be.dataset.canvas = "";
   be.showModal();
 }
 beName.addEventListener("input", () => {
   const b = board.boards.find((x) => x.id === be.dataset.board);
   if (b && beName.value.trim()) { b.name = beName.value.trim(); changed(); renderBoards(); }
 });
-$("be-delete").addEventListener("click", () => {
+$("be-delete").addEventListener("click", async () => {
+  const cname = be.dataset.canvas;
+  if (cname) {
+    if (!confirm(`Delete the canvas “${cname}”? It stays in the repository's history.`) || !backend) return;
+    clearTimeout(cs.timer); cs.rev = cs.savedRev; cs.name = "";
+    try { await backend.removeCanvas(cname); } catch (e) { return flash(`Couldn't delete: ${errText(e)}`); }
+    canvasNames = canvasNames.filter((n) => n !== cname);
+    be.close(); switchBoard(MAIN); return;
+  }
   const id = be.dataset.board; if (!id || id === MAIN) return;
   const b = board.boards.find((x) => x.id === id)!;
   const notes = board.notes.filter((n) => n.board === id);
@@ -370,15 +520,20 @@ $("be-delete").addEventListener("click", () => {
 be.addEventListener("click", (e) => { if (e.target === be) be.close(); });
 $("search").addEventListener("input", renderList);
 
-function render() { if (single) return; renderBoards(); if (view === "list") renderList(); else graph.render(); }
+function render() {
+  if (single) return;
+  renderBoards(); applyMode();
+  if (isCanvas(current)) return;
+  if (view === "list") renderList(); else graph.render();
+}
 
 function setView(v: "list" | "graph") {
   view = v; store.set(VIEW, v);
   for (const b of document.querySelectorAll<HTMLButtonElement>("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === v));
-  $("list").hidden = v !== "list"; $("search").hidden = v !== "list"; $("graph").hidden = v !== "graph";
-  $("new-group").hidden = v !== "graph";
   $("app").classList.toggle("gmode", v === "graph");
   renderBoards(); // before the graph measures itself (the tab row takes space)
+  applyMode();
+  if (isCanvas(current)) return;
   if (v === "graph") graph.show(); else renderList();
 }
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-view]")) b.addEventListener("click", () => setView(b.dataset.view as "list" | "graph"));
@@ -552,11 +707,33 @@ function imageNote(files: File[], at?: { x: number; y: number }) {
   openEditor(n.id);
   addImages(n.id, files);
 }
+/** Images on a canvas: into the paragraph they're dropped on (or the one being edited), else a new paragraph there. */
+async function canvasImages(files: File[], at?: { clientX: number; clientY: number }) {
+  for (const f of files) {
+    if (!backend || !cv) break;
+    uploads++; status();
+    let ref = "";
+    try {
+      const blob = await compress(f);
+      const path = `images/canvas-${uid()}.${extOf(blob.type)}`;
+      ref = `![](${path})`;
+      urls.set(path, Promise.resolve(URL.createObjectURL(blob)));
+      cv.insert(ref, at);
+      await backend.putImage(path, blob);
+    } catch (e) {
+      alert(`Couldn't upload the image: ${errText(e)}`);
+      if (ref) cv.remove(ref);
+    } finally {
+      uploads--; status();
+    }
+  }
+}
 addEventListener("paste", (e) => {
   if ($("app").hidden) return;
   const files = imageFiles(e.clipboardData?.files);
   if (!files.length) return;
-  e.preventDefault(); imageNote(files);
+  e.preventDefault();
+  if (isCanvas(current) && !curId) canvasImages(files); else imageNote(files);
 });
 const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes("Files");
 addEventListener("dragover", (e) => { if (hasFiles(e) && !$("app").hidden) { e.preventDefault(); document.body.classList.add("filedrag"); } });
@@ -567,6 +744,7 @@ addEventListener("drop", (e) => {
   e.preventDefault();
   const files = imageFiles(e.dataTransfer?.files);
   if (!files.length) return;
+  if (isCanvas(current) && !curId) return void canvasImages(files, { clientX: e.clientX, clientY: e.clientY });
   const overGraph = view === "graph" && !curId && $("graph").contains(document.elementFromPoint(e.clientX, e.clientY));
   const p = overGraph ? graph.toWorld(e.clientX, e.clientY) : null;
   imageNote(files, p ? { x: p.x - NODE_W / 2, y: p.y - 40 } : undefined);
@@ -586,13 +764,34 @@ async function start(be: Backend, repo: string) {
     rev++;
   }
   if (!r.board || (r.board as { version?: number }).version !== 2) rev++; // create / upgrade board.json
+  canvasNames = (await be.listCanvases().catch(() => [] as string[])).sort((a, b) => a.localeCompare(b));
+  be.watch?.((path) => {
+    if (path === "board.json") refresh();
+    else if (path.startsWith("canvases/")) {
+      refreshCanvasList();
+      if (isCanvas(current) && path === `canvases/${cs.name}.canvas`) pullCanvas();
+    }
+  });
+  if (be.sync) {
+    const b = $("sync-btn") as HTMLButtonElement;
+    b.hidden = false; $("lock-btn").hidden = true;
+    b.addEventListener("click", async () => {
+      b.disabled = true; b.textContent = "Syncing…";
+      try { await flush(); await flushCanvas(); const out = await be.sync!(); flash(out.trim().split("\n").pop() || "Synced"); }
+      catch (e) { alert(`Sync failed:\n${errText(e)}`); }
+      finally { b.disabled = false; b.textContent = "Sync with GitHub"; refresh(); refreshCanvasList(); pullCanvas(); }
+    });
+  }
   $("lock").hidden = true; $("app").hidden = false;
   if (single) {
     $("app").classList.add("single");
     ed.classList.add("page");
     if (!board.notes.some((n) => n.id === single)) { alert("This note doesn't exist (any more)."); location.href = "/notes/"; return; }
     openEditor(single);
-  } else setView(store.get(VIEW) === "graph" ? "graph" : "list");
+  } else {
+    setView(store.get(VIEW) === "graph" ? "graph" : "list");
+    if (isCanvas(current)) openCanvas(current.slice(CANVAS.length));
+  }
   status();
   if (rev !== savedRev) save();
 }
@@ -614,6 +813,10 @@ $("lock-btn").addEventListener("click", () => {
 });
 
 (async () => {
+  if (import.meta.env.DEV && params.has("local")) {
+    const { local } = await import("./local");
+    return start(local(), "local").catch((err) => showLock(`Local mode: ${errText(err)}`));
+  }
   if (import.meta.env.DEV && params.has("demo")) {
     if (params.get("view")) store.set(VIEW, params.get("view"));
     const { demo } = await import("./demo");

@@ -65,13 +65,23 @@ function tableEl(text: string, node: SyntaxNode): Make {
   const rows: string[][] = [];
   for (let r = node.firstChild; r; r = r.nextSibling) {
     if (r.name !== "TableHeader" && r.name !== "TableRow") continue;
-    rows.push(r.getChildren("TableCell").map((c) => text.slice(c.from, c.to).replace(/[*_~`]/g, "").trim()));
+    rows.push(r.getChildren("TableCell").map((c) => text.slice(c.from, c.to).trim()));
   }
-  return () => {
+  return (view) => {
     const wrap = el("div", "lv-table"), t = document.createElement("table");
     rows.forEach((cells, i) => {
       const tr = t.insertRow();
-      for (const c of cells) tr.append(el(i ? "td" : "th", "", c));
+      for (const c of cells) {
+        const cell = el(i ? "td" : "th", "");
+        // Plain text, with $math$ drawn by KaTeX (as everywhere else; never as HTML).
+        let last = 0;
+        for (const m of c.matchAll(/(?<![\\$])\$(?![\s$])((?:\\.|[^\\$])+?)(?<!\s)\$(?!\d)/g)) {
+          cell.append(c.slice(last, m.index).replace(/[*_~`]/g, ""), mathEl(m[1], false)(view));
+          last = m.index! + m[0].length;
+        }
+        cell.append(c.slice(last).replace(/[*_~`]/g, ""));
+        tr.append(cell);
+      }
     });
     wrap.append(t);
     return wrap;
@@ -91,7 +101,10 @@ function build(state: EditorState, imageUrl: (path: string) => Promise<string>):
   // Math first, so Markdown doesn't format the underscores and asterisks inside a formula.
   // Inline math follows the pandoc rule, so "$5 and $10" stays text.
   const code: [number, number][] = [], math: [number, number][] = [];
-  tree.iterate({ enter: (n) => { if (n.name === "FencedCode" || n.name === "InlineCode" || n.name === "CodeBlock") code.push([n.from, n.to]); } });
+  tree.iterate({ enter: (n) => {
+    if (n.name === "FencedCode" || n.name === "InlineCode" || n.name === "CodeBlock") code.push([n.from, n.to]);
+    if (n.name === "Table" && !touch(n.from, n.to)) code.push([n.from, n.to]); // the table draws its own formulas
+  } });
   const within = (list: [number, number][], a: number, b: number) => list.some(([f, t]) => a < t && b > f);
   for (const m of text.matchAll(/\$\$([\s\S]+?)\$\$|(?<![\\$])\$(?![\s$])((?:\\.|[^\\$\n])+?)(?<!\s)\$(?!\d)/g)) {
     const from = m.index!, to = from + m[0].length;
@@ -113,7 +126,8 @@ function build(state: EditorState, imageUrl: (path: string) => Promise<string>):
 
   tree.iterate({ enter: (n) => {
     const { name, from, to } = n;
-    if (within(math, from, to) && !CONTAINER.has(name) && !/Heading/.test(name)) return false;
+    // Skip syntax inside or across a formula, but still style what merely contains one (**bold $x$**).
+    if (!CONTAINER.has(name) && !/Heading/.test(name) && math.some(([f, t]) => from < t && to > f && !(from <= f && to >= t))) return false;
     if (STYLE[name]) {
       add(mark(STYLE[name]), from, to);
       const show = touch(from, to);
