@@ -32,6 +32,10 @@ The code is here (`src/lib/notes/`), but the notes are in the private repository
 - Each device's GitHub token is in the browser's `localStorage`, so note content must never run as code.
   Never turn note text into HTML (`innerHTML`); show it as text, as the editor in `live.ts` does, and keep KaTeX's `trust` off.
 - If you change the board format (`model.ts`), keep old data loading and update `notes.mjs` in the notes repo.
+- **Text canvases** (`canvas.ts`, `canvasModel.ts`) are files `canvases/<name>.canvas` in the notes repo (JSON Canvas). If you change
+  how they are stored, update `canvas.mjs` in the notes repo too.
+- **Local mode:** `npm run notes:local` serves `/notes/?local` on top of a local clone of the notes repo (`NOTES_DIR`, default
+  `../notes`) through `scripts/notes-local.mjs`. It only exists in `astro dev`; keep its localhost and header checks.
 
 ## The singing trainer (`/s/`)
 
