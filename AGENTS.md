@@ -32,3 +32,14 @@ The code is here (`src/lib/notes/`), but the notes are in the private repository
 - Each device's GitHub token is in the browser's `localStorage`, so note content must never run as code.
   Never turn note text into HTML (`innerHTML`); show it as text, as the editor in `live.ts` does, and keep KaTeX's `trust` off.
 - If you change the board format (`model.ts`), keep old data loading and update `notes.mjs` in the notes repo.
+
+## The singing trainer (`/s/`)
+
+Plain HTML and JavaScript in `public/s/`, copied as-is to the site (no build step). An installable app; its data is in
+the browser's IndexedDB on each device.
+
+- **Bump `VERSION` in `public/s/sw.js`** with every change, or phones keep the old version.
+- **Sync** (`sync.js`) goes to the private repository `paprikardo/singing`: one JSON file per exercise and attempt, thumbnails,
+  reference tracks, and compressed audio of starred ("kept") attempts. Videos never leave the device. The token is in
+  `localStorage`, so everything from GitHub is validated (`clean()`) and shown escaped (`esc()`).
+- Never put the owner's practice data into this repo.
