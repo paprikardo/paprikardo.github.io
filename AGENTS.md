@@ -36,3 +36,14 @@ The code is here (`src/lib/notes/`), but the notes are in the private repository
   how they are stored, update `canvas.mjs` in the notes repo too.
 - **Local mode:** `npm run notes:local` serves `/notes/?local` on top of a local clone of the notes repo (`NOTES_DIR`, default
   `../notes`) through `scripts/notes-local.mjs`. It only exists in `astro dev`; keep its localhost and header checks.
+
+## The singing trainer (`/s/`)
+
+Plain HTML and JavaScript in `public/s/`, copied as-is to the site (no build step). An installable app; its data is in
+the browser's IndexedDB on each device.
+
+- **Bump `VERSION` in `public/s/sw.js`** with every change, or phones keep the old version.
+- **Sync** (`sync.js`) goes to the private repository `paprikardo/singing`: one JSON file per exercise and attempt, thumbnails,
+  reference tracks, and compressed audio of starred ("kept") attempts. Videos never leave the device. The token is in
+  `localStorage`, so everything from GitHub is validated (`clean()`) and shown escaped (`esc()`).
+- Never put the owner's practice data into this repo.

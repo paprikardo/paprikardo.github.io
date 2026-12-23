@@ -3,7 +3,7 @@
 // thumbs (JPEG Blob by attempt id), meta (key/value settings).
 
 const DB_NAME = 'singing-practice';
-const VERSION = 2; // only ever add stores/indexes in upgrades; never drop user data
+const VERSION = 3; // only ever add stores/indexes in upgrades; never drop user data
 let dbPromise;
 
 function open() {
@@ -15,7 +15,7 @@ function open() {
         const has = (n) => d.objectStoreNames.contains(n);
         if (!has('exercises')) d.createObjectStore('exercises', { keyPath: 'id' });
         if (!has('attempts')) d.createObjectStore('attempts', { keyPath: 'id' }).createIndex('exerciseId', 'exerciseId');
-        for (const n of ['videos', 'thumbs', 'meta', 'refs']) if (!has(n)) d.createObjectStore(n);
+        for (const n of ['videos', 'thumbs', 'meta', 'refs', 'audio']) if (!has(n)) d.createObjectStore(n);
       };
       r.onsuccess = () => {
         const d = r.result;
@@ -30,13 +30,17 @@ function open() {
 
 const done = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 
+let onWrite = null;
+/** Called after every successful write with the stores it touched (used to schedule a sync). */
+export function setOnWrite(fn) { onWrite = fn; }
+
 // Run a write transaction. `fn` must issue its requests synchronously.
 async function write(stores, fn) {
   const d = await open();
   return new Promise((resolve, reject) => {
     const t = d.transaction(stores, 'readwrite');
     fn(t);
-    t.oncomplete = () => resolve();
+    t.oncomplete = () => { resolve(); onWrite?.(stores); };
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error || new Error('The save was cancelled.'));
   });
@@ -74,16 +78,16 @@ export function saveAttempt(attempt, video, thumb) {
 }
 
 export function deleteAttempts(ids) {
-  return write(['attempts', 'videos', 'thumbs'], (t) => {
-    for (const id of ids) ['attempts', 'videos', 'thumbs'].forEach((s) => t.objectStore(s).delete(id));
+  return write(['attempts', 'videos', 'thumbs', 'audio'], (t) => {
+    for (const id of ids) ['attempts', 'videos', 'thumbs', 'audio'].forEach((s) => t.objectStore(s).delete(id));
   });
 }
 
 export function deleteExercise(id, attemptIds) {
-  return write(['exercises', 'attempts', 'videos', 'thumbs', 'refs'], (t) => {
+  return write(['exercises', 'attempts', 'videos', 'thumbs', 'refs', 'audio'], (t) => {
     t.objectStore('exercises').delete(id);
     t.objectStore('refs').delete(id);
-    for (const a of attemptIds) ['attempts', 'videos', 'thumbs'].forEach((s) => t.objectStore(s).delete(a));
+    for (const a of attemptIds) ['attempts', 'videos', 'thumbs', 'audio'].forEach((s) => t.objectStore(s).delete(a));
   });
 }
 

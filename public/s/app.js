@@ -3,6 +3,7 @@ import { makeZip, readZip, entryData } from './zip.js';
 import { canRecordInApp, mountRecorder, mountAudioRecorder, getPref, setPref } from './recorder.js';
 import { HOP, analyzeBlob, compare, range, noteName, isNatural } from './pitch.js';
 import { TRACKS, LOOPS, plan, layout, variant, render as renderTrack } from './tracks.js';
+import { sync, syncing, config as syncConfig, setConfig as setSyncConfig, notesToken, DEFAULT_REPO } from './sync.js';
 
 const app = document.getElementById('app');
 const sheet = document.getElementById('sheet');
@@ -268,10 +269,10 @@ function attemptRow(a, best, hasVideo) {
   return `<li><a class="att-row" href="#/a/${a.id}">
     <span class="thumb" data-thumb="${a.id}"></span>
     <span class="att-main">
-      <span class="att-date">${esc(fmtDay(a.createdAt))} <span class="muted">${esc(fmtTime(a.createdAt))}</span></span>
+      <span class="att-date">${a.kept ? '<span class="kept" title="Kept: audio syncs">★</span> ' : ''}${esc(fmtDay(a.createdAt))} <span class="muted">${esc(fmtTime(a.createdAt))}</span></span>
       ${a.note ? `<span class="att-note">${esc(a.note)}</span>` : ''}
       ${a.id === best.id ? '<span class="best-tag">Best so far</span>' : ''}
-      ${hasVideo ? '' : '<span class="att-note warn">Video not on this phone</span>'}
+      ${hasVideo ? '' : '<span class="att-note warn">Recording not on this device</span>'}
     </span>
     <span class="att-score"><span class="vh">Score </span>${a.score}</span>
   </a></li>`;
@@ -283,7 +284,7 @@ async function viewExercise(id) {
   const list = attemptsOf(id);
   const best = bestOf(list);
   const sorted = [...list].sort(state.sort === 'best' ? (a, b) => b.score - a.score || b.createdAt - a.createdAt : (a, b) => b.createdAt - a.createdAt);
-  const videoFlags = await Promise.all(sorted.map((a) => db.has('videos', a.id)));
+  const videoFlags = await Promise.all(sorted.map(async (a) => (await db.has('videos', a.id)) || db.has('audio', a.id)));
   const refBlob = ex.ref ? await db.get('refs', id) : null;
   if (refBlob && !ex.ref.pitch) analyzeRef(ex);
 
@@ -417,7 +418,7 @@ function analyzeAttempt(a, blob, onProgress) {
   if (analyzing.has(a.id)) return analyzing.get(a.id);
   const job = (async () => {
     try {
-      const b = blob || (await db.get('videos', a.id));
+      const b = blob || (await db.get('videos', a.id)) || (await db.get('audio', a.id));
       if (!b) return;
       a.pitch = await analyzeBlob(b, onProgress);
     } catch {
@@ -854,22 +855,26 @@ async function viewAttempt(id) {
   const ex = a && exerciseOf(a.exerciseId);
   if (!a || !ex) { location.hash = '#/'; return; }
   const blob = await db.get('videos', id);
+  const audio = blob ? null : await db.get('audio', id);
   const hasThumb = await db.has('thumbs', id);
 
   app.innerHTML = `
     <header class="top sub"><a class="back" href="#/ex/${ex.id}">${icons.back}<span>${esc(ex.name)}</span></a></header>
     ${blob
       ? `<video class="player" src="${pageURL(blob)}" controls playsinline preload="auto"></video>`
-      : '<p class="missing">This video isn’t on this phone. Restore the backup that contains it under Backup and storage.</p>'}
+      : audio
+        ? `<audio class="player" src="${pageURL(audio)}" controls preload="auto"></audio><p class="small muted">Audio copy from sync. The video is on the device that recorded it.</p>`
+        : `<p class="missing">This recording isn’t on this device. ${a.kept ? 'Its audio arrives after the device that recorded it syncs.' : 'Tap Keep audio below: the device that recorded it then syncs its audio here.'} Or restore the backup that contains it under Backup and storage.</p>`}
     <p class="att-when">${esc(fmtDay(a.createdAt))}, ${esc(fmtTime(a.createdAt))}${a.duration ? `, ${fmtDur(a.duration)}` : ''}</p>
     ${a.recInfo ? `<p class="rec-info">${esc(describeRecInfo(a.recInfo))}</p>` : ''}
-    ${pitchSection(a, ex, !!blob)}
+    ${pitchSection(a, ex, !!(blob || audio))}
     <form id="edit-att" class="edit-att">
       ${scorePicker(a.score)}
       <label class="field">Note<textarea name="note" rows="3" placeholder="What changed?">${esc(a.note)}</textarea></label>
       <button class="btn primary wide" type="submit" disabled>Save changes</button>
     </form>
     <div class="more-actions">
+      <button class="btn" data-act="keep" aria-pressed="${!!a.kept}">${keepLabel(a)}</button>
       ${blob ? '<button class="btn" data-act="share-video">Save video to Files</button>' : ''}
       <button class="btn danger" data-act="del-att">Delete attempt</button>
     </div>`;
@@ -885,14 +890,16 @@ async function viewAttempt(id) {
     a.score = Number(form.score.value);
     a.note = form.note.value.trim();
     if (scoreChanged) a.backedUpAt = null; // the backup holds the old score
+    a.updatedAt = Date.now();
     await db.put('attempts', a);
+    keepState(a);
     submit.disabled = true;
     toast('Changes saved');
   });
 
-  const video = app.querySelector('video.player');
+  const video = app.querySelector('.player');
   bindPitch(video);
-  if (video && !hasThumb) {
+  if (video?.tagName === 'VIDEO' && !hasThumb) {
     video.addEventListener('timeupdate', function once() {
       if (video.currentTime < 0.3) return;
       video.removeEventListener('timeupdate', once);
@@ -913,7 +920,7 @@ async function viewCompare(id) {
   add('Best', bestOf(list));
   add('Latest', list.at(-1));
   const chosen = list.filter((a) => labels.has(a.id));
-  const blobs = await Promise.all(chosen.map((a) => db.get('videos', a.id)));
+  const blobs = await Promise.all(chosen.map(async (a) => (await db.get('videos', a.id)) || db.get('audio', a.id)));
   const join = (arr) => (arr.length > 1 ? `${arr.slice(0, -1).join(', ')} and ${arr.at(-1).toLowerCase()}` : arr[0]);
 
   app.innerHTML = `
@@ -923,7 +930,9 @@ async function viewCompare(id) {
       <section class="cmp">
         <h2>${join(labels.get(a.id))}</h2>
         <p class="cmp-meta">Score ${a.score}, ${esc(fmtDay(a.createdAt))}</p>
-        ${blobs[i] ? `<video src="${pageURL(blobs[i])}" controls playsinline preload="metadata"></video>` : '<p class="missing">Video not on this phone.</p>'}
+        ${!blobs[i] ? '<p class="missing">Recording not on this device.</p>'
+          : blobs[i].type.startsWith('audio/') ? `<audio src="${pageURL(blobs[i])}" controls preload="metadata"></audio>`
+          : `<video src="${pageURL(blobs[i])}" controls playsinline preload="metadata"></video>`}
         ${a.note ? `<p class="cmp-note">${esc(a.note)}</p>` : ''}
       </section>`).join('')}`;
 }
@@ -935,10 +944,31 @@ async function viewSettings() {
   const unbacked = c.recs + c.refs;
   const anything = state.attempts.length || state.exercises.some((e) => e.ref);
   const status = !anything ? 'No recordings yet.' : unbacked ? unbackedText(c) : 'Everything is backed up.';
+  const sc = syncConfig();
+  const syncAt = await db.get('meta', 'syncAt');
 
   app.innerHTML = `
     <header class="top sub"><a class="back" href="#/">${icons.back}<span>Practice</span></a></header>
     <h1 class="title">Backup and storage</h1>
+
+    <section class="block">
+      <h2>Sync</h2>
+      ${sc ? `
+        <p>Exercises, scores, notes, pitch curves, thumbnails and reference tracks sync with your other devices through the private GitHub repository ${esc(sc.repo)}. Videos stay on the device that recorded them. Attempts you keep (★) also sync as compressed audio.</p>
+        <p class="status" id="sync-status">${esc(syncState.error || (syncing() ? 'Syncing…' : syncAt ? `Last synced ${fmtRelative(syncAt)}.` : 'Not synced yet.'))}</p>
+        <div class="stack">
+          <button class="btn primary" data-act="sync-now">Sync now</button>
+          <button class="btn" data-act="sync-off">Turn off sync on this device</button>
+        </div>`
+      : `
+        <p>See the same progress on your phone and your laptop. Exercises, scores, notes, pitch curves and reference tracks sync through a private GitHub repository. Videos stay on the device that recorded them; attempts you keep (★) sync as compressed audio.</p>
+        <form id="sync-form" class="stack" autocomplete="off">
+          <label class="field">Repository<input name="repo" value="${esc(DEFAULT_REPO)}" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+          <label class="field">GitHub token<input name="token" type="password" autocapitalize="off" spellcheck="false" ${notesToken() ? 'placeholder="Leave empty to use your notes token"' : 'required'}></label>
+          <button class="btn primary" type="submit">Turn on sync</button>
+          <p class="status" id="sync-status"></p>
+        </form>`}
+    </section>
 
     <section class="block">
       <h2>Back up</h2>
@@ -980,8 +1010,76 @@ async function viewSettings() {
       <p>In Safari, tap Share, then Add to Home Screen. The app then opens full screen and works offline. Data saved in Safari and in the installed app is kept separately, so install it before you start recording.</p>
     </section>`}
 
-    <p class="fine">Nothing you record leaves this phone unless you save a backup. The app makes no network requests apart from loading its own code.</p>`;
+    <p class="fine">${sc
+      ? 'Videos never leave the device that recorded them. Everything else, and the audio of kept attempts, goes only to your private GitHub repository.'
+      : 'Nothing you record leaves this phone unless you save a backup. The app makes no network requests apart from loading its own code.'}</p>`;
+
+  app.querySelector('#sync-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const btn = f.querySelector('[type=submit]');
+    const repo = f.repo.value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, '');
+    const token = f.token.value.trim() || notesToken();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return;
+    btn.disabled = true;
+    setSyncConfig({ repo, token });
+    const r = await runSync(true);
+    if (r !== true && r?.status !== 0) setSyncConfig(null); // wrong token or repository: stay off
+    if (parseRoute().view === 'settings') await viewSettings();
+    if (r !== true) { const st = document.getElementById('sync-status'); if (st) st.textContent = r?.message || String(r); }
+  });
 }
+
+/* ---------- sync ---------- */
+
+const syncState = { error: null };
+const keepLabel = (a) => (a.kept ? '★ Kept: its audio syncs' : '☆ Keep audio');
+function keepState(a) {
+  const s = state.attempts.find((x) => x.id === a.id);
+  if (s && s !== a) Object.assign(s, a);
+}
+const busy = () => sheet.open || document.body.classList.contains('rec-mode');
+
+async function reloadState() {
+  const [exercises, attempts] = await Promise.all([db.getAll('exercises'), db.getAll('attempts')]);
+  Object.assign(state, { exercises, attempts });
+  // Show what arrived, except where it would disturb: recording, a sheet, or an attempt being edited.
+  if (busy() || parseRoute().view === 'a') return;
+  const y = window.scrollY;
+  await render();
+  window.scrollTo(0, y);
+}
+
+/** Returns true, or the error. */
+async function runSync(manual = false) {
+  if (!syncConfig()) return false;
+  if (!manual && busy()) { scheduleSync(30000); return false; }
+  const show = (t) => { const st = document.getElementById('sync-status'); if (st) st.textContent = t; };
+  try {
+    const r = await sync(show);
+    syncState.error = null;
+    show('Last synced just now.');
+    if (r.changed) await reloadState();
+    if (manual) toast(r.changed ? 'Synced: new data from your other devices' : 'Synced');
+    return true;
+  } catch (err) {
+    syncState.error = err.message;
+    show(err.message);
+    if (manual) toast(err.message);
+    return err;
+  }
+}
+
+let syncTimer = 0;
+function scheduleSync(ms = 4000) {
+  if (!syncConfig()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => runSync(), ms);
+}
+// Sync a few seconds after any change, when the app comes back to the front, and every few minutes.
+db.setOnWrite((stores) => { if (!syncing() && stores.some((n) => n !== 'meta')) scheduleSync(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleSync(500); });
+setInterval(() => { if (document.visibilityState === 'visible') scheduleSync(0); }, 5 * 60e3);
 
 /* ---------- backup & restore ---------- */
 
@@ -1153,6 +1251,21 @@ app.addEventListener('click', async (e) => {
   else if (act === 'edit-ex') exerciseSheet(exerciseOf(route.id));
   else if (act === 'sort') { state.sort = el.dataset.sort; await viewExercise(route.id); }
   else if (act === 'prep-backup') prepBackup(el.dataset.scope, el);
+  else if (act === 'sync-now') { el.disabled = true; await runSync(true); el.disabled = false; }
+  else if (act === 'sync-off') {
+    if (!confirm('Turn off sync on this device? Nothing is deleted, here or on GitHub.')) return;
+    setSyncConfig(null);
+    await viewSettings();
+  } else if (act === 'keep') {
+    const a = state.attempts.find((x) => x.id === route.id);
+    if (!a) return;
+    a.kept = !a.kept;
+    a.updatedAt = Date.now();
+    await db.put('attempts', a);
+    el.textContent = keepLabel(a);
+    el.setAttribute('aria-pressed', String(a.kept));
+    toast(!a.kept ? 'No longer kept' : syncConfig() ? 'Kept: its audio syncs to your other devices' : 'Kept. Turn on sync under Backup and storage to get its audio on your other devices.');
+  }
   else if (act === 'share-backup') shareBackup();
   else if (act === 'persist') {
     const ok = await navigator.storage?.persist?.().catch(() => false);
@@ -1233,6 +1346,7 @@ async function start() {
     return;
   }
   await render();
+  scheduleSync(300);
 }
 
 if ('serviceWorker' in navigator) {

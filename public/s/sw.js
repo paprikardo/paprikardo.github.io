@@ -1,9 +1,9 @@
 // Caches the app's own files so it opens offline. Bump VERSION when shipping changes.
 // Recordings never pass through here: they live in IndexedDB.
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `singing-${VERSION}`;
 const SHELL = [
-  './', './index.html', './styles.css', './app.js', './db.js', './zip.js', './recorder.js', './pitch.js', './tracks.js',
+  './', './index.html', './styles.css', './app.js', './db.js', './zip.js', './recorder.js', './pitch.js', './tracks.js', './sync.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
 ];
 
